@@ -1,6 +1,8 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
+
 from app.routes.worker import worker_bp
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 from app.routes.terms import terms_bp
@@ -14,11 +16,16 @@ from app.routes.telemetry_routes import telemetry_bp
 from app.routes.demand import demand_bp
 from app.utils.scheduler import init_scheduler
 >>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
+=======
+from app.routes.profile import profile_bp
+from app.routes.wallet import wallet_bp
+from app.routes.policy import policy_bp
+>>>>>>> feature-wallet-ml
 
 def create_app():
-    """App factory function to initialize Flask application."""
     app = Flask(__name__)
     
+<<<<<<< HEAD
 <<<<<<< HEAD
     # Configure CORS for all domains or specific ones if needed
     CORS(app)
@@ -58,8 +65,16 @@ def create_app():
     import atexit
     atexit.register(lambda: scheduler.shutdown())
 >>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
+=======
+    CORS(app)
+    app.config.from_object('config.Config')
 
-    # Health check endpoint
+    app.register_blueprint(worker_bp)
+    app.register_blueprint(profile_bp)
+    app.register_blueprint(wallet_bp)
+    app.register_blueprint(policy_bp)
+>>>>>>> feature-wallet-ml
+
     @app.route('/health', methods=['GET'])
     def health():
         return jsonify({"status": "ok"}), 200
