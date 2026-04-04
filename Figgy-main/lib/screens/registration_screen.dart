@@ -78,7 +78,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final String _baseUrl = figgyApiBaseUrl;
 >>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
-  static const Map<String, Map<String, String>> _dict = {
+  const Map<String, Map<String, String>> _dict = {
     'English': {
       'title': 'WORKER REGISTRATION',
       'hero_title': 'Protect Earnings',

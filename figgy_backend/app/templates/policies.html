@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Policies</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .cancel {
+            background: red;
+            color: white;
+        }
+
+        .nav-btn {
+            margin-right: 10px;
+            background: #333;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>My Policies</h2>
+
+<!-- ACTIVE POLICY -->
+{% if policies.active %}
+<div class="card">
+
+    <h3>{{ policies.active.name }}</h3>
+
+    <p><strong>Premium:</strong> ₹{{ policies.active.premium }}/week</p>
+    <p><strong>Payout:</strong> ₹{{ policies.active.payout }}</p>
+    <p><strong>Claims:</strong> {{ policies.active.claims }}</p>
+    <p><strong>Weeks Active:</strong> {{ policies.active.weeks }}</p>
+
+    <form method="POST" action="/cancel_policy">
+        <button class="btn cancel">Cancel Plan</button>
+    </form>
+
+</div>
+{% else %}
+<div class="card">
+    <p>No active policy</p>
+</div>
+{% endif %}
+
+<!-- STATS (Optional but matches your UI idea) -->
+<div class="card">
+    <h3>Summary</h3>
+    <p>Total Paid Out: ₹438</p>
+    <p>Total Claims: 2</p>
+    <p>Active Weeks: 13</p>
+</div>
+
+<!-- NAVIGATION -->
+<div>
+    <a href="/">
+        <button class="btn nav-btn">Back to Profile</button>
+    </a>
+
+    <a href="/wallet">
+        <button class="btn nav-btn">Go to Wallet</button>
+    </a>
+</div>
+
+</body>
+</html>

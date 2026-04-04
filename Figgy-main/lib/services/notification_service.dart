@@ -51,7 +51,7 @@ class NotificationService {
     // 3. Get FCM Token
     try {
       String? token = await _fcm.getToken();
-      if (token != null) await _syncFCMToken(token);
+      await _syncFCMToken(token);
     } catch (e) {
       debugPrint('[NotificationService] Token fetch failed: $e');
     }

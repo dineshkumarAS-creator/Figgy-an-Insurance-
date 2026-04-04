@@ -2,8 +2,7 @@
 
 Production-ready Flask backend using MongoDB and deterministic mock data.
 
-<<<<<<< HEAD
-=======
+
 **Full stack architecture (Flutter + API + claim flow):** see [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 >>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f

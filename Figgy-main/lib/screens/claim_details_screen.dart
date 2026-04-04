@@ -756,6 +756,6 @@ class DashedRectPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
 }
 >>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
