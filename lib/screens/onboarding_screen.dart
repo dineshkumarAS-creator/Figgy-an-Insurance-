@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:figgy_app/screens/registration_screen.dart';
+import 'package:figgy_app/widgets/figgy_logo.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -24,45 +25,12 @@ class OnboardingScreen extends StatelessWidget {
             children: [
               const Spacer(flex: 3),
               
-              // Premium Logo with Glow Effect
-              Center(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Outer soft glow
-                    Container(
-                      width: 170,
-                      height: 170,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.08),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    // Inner container
-                    // Logo Image
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(40),
-                      child: Container(
-                        width: 136,
-                        height: 136,
-                        color: Colors.white,
-                        child: Image.asset('logo.png'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              
-              const SizedBox(height: 48),
-              
-              // Brand Name
-              Text(
-                'FIGGY',
-                style: GoogleFonts.outfit(
-                  fontSize: 68,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: 3.0,
+              // Unified Figgy Logo
+              const Center(
+                child: FiggyLogo(
+                  size: 100,
+                  showText: true,
+                  isDark: true,
                 ),
               ),
               

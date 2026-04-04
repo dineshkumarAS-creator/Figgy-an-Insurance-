@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:figgy_app/screens/onboarding_screen.dart';
 import 'package:figgy_app/screens/registration_screen.dart';
+import 'package:figgy_app/screens/splash_screen.dart';
 import 'package:figgy_app/app/main_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:figgy_app/routes.dart';
@@ -25,12 +26,8 @@ void main() async {
           launchUrl.contains('/register'));
   final bool hasOnboarded = forceRegistration ? false : (prefs.getBool('has_onboarded') ?? false);
   
-  runApp(MyApp(
-    initialHome: forceRegistration
-        ? const RegistrationScreen()
-        : hasOnboarded
-            ? const MainWrapper(initialIndex: 1) // Shield timeline tab
-            : const OnboardingScreen(), // Start at Welcome flow
+  runApp(const MyApp(
+    initialHome: SplashScreen(),
   ));
 }
 
@@ -48,6 +45,35 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFF6B35)),
         useMaterial3: true,
       ),
+      builder: (context, child) {
+        // Force mobile aspect ratio on web/desktop
+        final mq = MediaQuery.of(context);
+        const double maxWidth = 450;
+        if (mq.size.width > maxWidth) {
+          return Container(
+            color: const Color(0xFFF3F4F6), // Soft grey background for surrounding area
+            child: Center(
+              child: ClipRRect(
+                child: Container(
+                  width: maxWidth,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 40,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: child,
+                ),
+              ),
+            ),
+          );
+        }
+        return child!;
+      },
       home: initialHome,
       onGenerateRoute: AppRoutes.generateRoute,
     );

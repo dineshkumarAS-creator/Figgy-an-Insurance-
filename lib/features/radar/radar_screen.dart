@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:figgy_app/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:figgy_app/services/api_service.dart';
+import 'package:figgy_app/widgets/figgy_logo.dart';
 
 class RadarScreen extends StatefulWidget {
   const RadarScreen({super.key});
@@ -203,19 +204,15 @@ class _RadarScreenState extends State<RadarScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leadingWidth: 100,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 20.0),
-          child: Center(
-            child: Text(
-              'figgy',
-              style: AppTypography.h2.copyWith(
-                color: AppColors.brandPrimary,
-                fontWeight: FontWeight.w900,
-                fontSize: 24,
+        leading: const Padding(
+            padding: EdgeInsets.only(left: 20.0),
+            child: Center(
+              child: FiggyLogo(
+                size: 24,
+                showText: false,
               ),
             ),
           ),
-        ),
         title: Text(
           'Radar',
           style: AppTypography.h3.copyWith(
@@ -1253,124 +1250,108 @@ class _RadarScreenState extends State<RadarScreen> {
     bool isAlternative = false,
     Widget? child,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isRecommended ? AppColors.brandPrimary : AppColors.border,
-          width: isRecommended ? 1.5 : 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          if (isRecommended)
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: Container(width: 4, color: AppColors.brandPrimary),
-            ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
+    return _PressableZoneCard(
+      isRecommended: isRecommended,
+      onTap: () {
+        // Mock deep link or navigation
+        debugPrint('Tapped zone $zone');
+      },
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Center(
-                        child: Text(
-                          zoneKey,
-                          style: AppTypography.h3.copyWith(color: statusColor),
-                        ),
-                      ),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: statusColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: Text(
+                      zoneKey,
+                      style: AppTypography.h3.copyWith(color: statusColor),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            zone,
-                            style: AppTypography.bodyLarge.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: Colors.black,
-                            ),
-                          ),
-                          Text(
-                            '$distance • $time',
-                            style: AppTypography.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        status,
-                        style: AppTypography.small.copyWith(
-                          color: statusColor,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        zone,
+                        style: AppTypography.bodyLarge.copyWith(
                           fontWeight: FontWeight.w800,
-                          fontSize: 11,
+                          color: Colors.black,
                         ),
                       ),
+                      Text(
+                        '$distance • $time',
+                        style: AppTypography.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    status,
+                    style: AppTypography.small.copyWith(
+                      color: statusColor,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 11,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: badges.map((b) => _buildBadge(b)).toList(),
-                ),
-                if (child != null) ...[
-                  const SizedBox(height: 16),
-                  const Divider(height: 1, color: Color(0xFFF3F4F6)),
-                  const SizedBox(height: 16),
-                  child,
-                ] else if (isRecommended) ...[
-                  const SizedBox(height: 16),
-                  const Divider(height: 1, color: Color(0xFFF3F4F6)),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Recommended for you', style: AppTypography.small),
-                      _buildActionChip('Head here →'),
-                    ],
                   ),
-                ] else if (isAlternative) ...[
-                  const SizedBox(height: 16),
-                  const Divider(height: 1, color: Color(0xFFF3F4F6)),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Good alternative', style: AppTypography.small),
-                      _buildActionChip('Go here'),
-                    ],
-                  ),
-                ],
+                ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: badges.map((b) => _buildBadge(b)).toList(),
+            ),
+            if (child != null) ...[
+              const SizedBox(height: 16),
+              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const SizedBox(height: 16),
+              child,
+            ] else if (isRecommended) ...[
+              const SizedBox(height: 16),
+              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Recommended for you', style: AppTypography.small),
+                  _buildActionChip('Head here →'),
+                ],
+              ),
+            ] else if (isAlternative) ...[
+              const SizedBox(height: 16),
+              const Divider(height: 1, color: Color(0xFFF3F4F6)),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Good alternative', style: AppTypography.small),
+                  _buildActionChip('Go here'),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -1821,4 +1802,80 @@ class _CompassPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CompassPainter old) =>
       old.rInner != rInner || old.rCaution != rCaution;
+}
+
+class _PressableZoneCard extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final bool isRecommended;
+
+  const _PressableZoneCard({
+    required this.child,
+    required this.onTap,
+    required this.isRecommended,
+  });
+
+  @override
+  State<_PressableZoneCard> createState() => _PressableZoneCardState();
+}
+
+class _PressableZoneCardState extends State<_PressableZoneCard> {
+  bool _isPressed = false;
+  bool _isFlashing = false;
+
+  void _handleTap() {
+    setState(() {
+      _isFlashing = true;
+    });
+    // Flash duration 100ms
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (mounted) {
+        setState(() {
+          _isFlashing = false;
+        });
+      }
+    });
+    widget.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: _handleTap,
+      child: AnimatedScale(
+        scale: _isPressed ? 0.98 : 1.0,
+        duration: const Duration(milliseconds: 80),
+        curve: Curves.easeIn,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _isFlashing
+                  ? const Color(0xFFFF6B00)
+                  : (widget.isRecommended
+                      ? AppColors.brandPrimary
+                      : AppColors.border),
+              width: (widget.isRecommended || _isFlashing) ? 1.5 : 1,
+            ),
+            boxShadow: _isPressed
+                ? []
+                : [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
 }
