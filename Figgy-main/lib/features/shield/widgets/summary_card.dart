@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/theme.dart';
 import '../core/simulation_controller.dart';
 import '../screens/file_claim_screen.dart';
 

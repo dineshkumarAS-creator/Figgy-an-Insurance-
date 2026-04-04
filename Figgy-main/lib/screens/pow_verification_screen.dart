@@ -18,7 +18,6 @@ class ProofOfWorkScreen extends StatelessWidget {
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:figgy_app/theme/app_theme.dart';
 import 'package:figgy_app/routes.dart';

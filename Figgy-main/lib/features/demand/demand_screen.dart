@@ -1072,7 +1072,7 @@ class _DemandScreenState extends State<DemandScreen> {
           Switch(
             value: _smartMode,
             onChanged: (val) => setState(() => _smartMode = val),
-            activeColor: AppColors.brandPrimary,
+            activeThumbColor: AppColors.brandPrimary,
           ),
         ],
       ),

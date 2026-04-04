@@ -605,7 +605,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   '₹${ride.earnings}',
                   isLast: isLast,
                 );
-              }).toList(),
+              }),
               if (rides.length > 3) _buildViewAllLink(),
             ],
           ),

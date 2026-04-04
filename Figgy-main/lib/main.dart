@@ -12,10 +12,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:figgy_app/routes.dart';
 
 import 'package:figgy_app/services/navigation_service.dart';
+<<<<<<< HEAD
 >>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
+=======
+import 'package:firebase_core/firebase_core.dart';
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint("Firebase initialization failed: $e");
+  }
   final prefs = await SharedPreferences.getInstance();
 <<<<<<< HEAD
   final bool hasOnboarded = false; // Always show onboarding for hackathon demo

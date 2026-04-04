@@ -39,6 +39,7 @@ class ParametricScreen extends StatefulWidget {
 class _ParametricScreenState extends State<ParametricScreen>
     with SingleTickerProviderStateMixin {
 
+<<<<<<< HEAD
   int    _navIndex    = 2;
   bool   _isLoading   = true;
   bool   _isOffline   = false;
@@ -48,6 +49,17 @@ class _ParametricScreenState extends State<ParametricScreen>
   String _workerId    = '';
   double _expected    = 180.0;
   double _current     = 42.0;
+=======
+  // ── State ─────────────────────────────────────────────────────────────
+  int    _navIndex   = 2;
+  bool   _isLoading  = true;
+  bool   _isOffline  = false;
+  String _workerZone = 'Central';
+  String _tier       = 'Smart';
+  String _workerId   = '';
+  final double _expected   = 180.0;
+  final double _current    = 42.0;
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
 
   DateTime? _triggerStartTime;
   double get _disruptionHours {
@@ -98,7 +110,7 @@ class _ParametricScreenState extends State<ParametricScreen>
     if (_weather == null) setState(() => _isLoading = true);
     try {
       final resp = await http
-          .get(Uri.parse('${figgyApiBaseUrl}/api/weather/zone/$_workerZone'),
+          .get(Uri.parse('$figgyApiBaseUrl/api/weather/zone/$_workerZone'),
                headers: {'Accept': 'application/json'})
           .timeout(const Duration(seconds: 10));
 

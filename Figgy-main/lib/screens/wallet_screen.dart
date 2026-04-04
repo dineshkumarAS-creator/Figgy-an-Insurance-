@@ -133,6 +133,14 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Widget _buildBalanceCard() {
+<<<<<<< HEAD
+=======
+    final isPositive = _balance >= 0;
+    final balanceColor = isPositive ? AppColors.success : AppColors.error;
+    final sign = isPositive ? '' : '-';
+    final display = '$sign₹${_balance.abs()}';
+
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(color: AppColors.brandPrimary,

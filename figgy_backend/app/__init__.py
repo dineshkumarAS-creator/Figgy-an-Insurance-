@@ -12,6 +12,7 @@ from app.routes.demo import demo_bp
 from app.routes.admin import admin_bp
 from app.routes.telemetry_routes import telemetry_bp
 from app.routes.demand import demand_bp
+<<<<<<< HEAD
 from app.routes.profile import profile_bp
 from app.routes.wallet import wallet_bp
 from app.routes.policy import policy_bp
@@ -19,6 +20,10 @@ from app.routes.policy import policy_bp
 # Scheduler
 from app.utils.scheduler import init_scheduler, scheduler
 
+=======
+from app.routes.radar import radar_bp
+from app.utils.scheduler import init_scheduler
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
 
 def create_app():
     app = Flask(__name__)
@@ -39,11 +44,16 @@ def create_app():
     app.register_blueprint(demo_bp)
     app.register_blueprint(telemetry_bp)
     app.register_blueprint(demand_bp)
+<<<<<<< HEAD
     app.register_blueprint(profile_bp)
     app.register_blueprint(wallet_bp)
     app.register_blueprint(policy_bp)
 
     # Admin with prefix
+=======
+    app.register_blueprint(radar_bp)
+
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
     app.register_blueprint(admin_bp, url_prefix='/admin')
 
     # Ensure DB indexes

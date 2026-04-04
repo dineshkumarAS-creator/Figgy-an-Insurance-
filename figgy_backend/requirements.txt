@@ -15,4 +15,8 @@ requests==2.31.0
 Werkzeug==3.0.3
 firebase-admin==6.2.0
 apscheduler==3.10.1
+<<<<<<< HEAD
 >>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
+=======
+PyJWT==2.8.0
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d

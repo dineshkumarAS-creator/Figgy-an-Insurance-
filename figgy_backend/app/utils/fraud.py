@@ -398,21 +398,15 @@ def _get_tier_max(tier: str) -> int:
 
 def _notify_worker(claim: dict, decision: str, eligible_payout: int = 0) -> None:
     """
-    Stub: log the notification that would be sent to the worker.
-
-    In production, replace with:
-      - FCM push notification to the Flutter app
-      - SMS via Twilio / MSG91
-      - WhatsApp via Gupshup / Interakt
-
-    Parameters
-    ----------
-    claim          : dict — claim document
-    decision       : str  — "approved" | "soft_verify" | "manual_review"
-    eligible_payout: int  — INR amount (only relevant for "approved")
+    Sends an FCM refresh push and logs the decision.
     """
+    from app.utils.fcm_sync import push_earnings_forecast_refresh
+    
     worker_id = claim.get("worker_id", "?")
     claim_id  = claim.get("claim_id",  "?")
+
+    # Send the refresh push to the app so it re-fetches earnings/radar
+    push_earnings_forecast_refresh(worker_id, claim_id, decision)
 
     messages = {
         "approved": (
