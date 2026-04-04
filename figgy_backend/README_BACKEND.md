@@ -2,6 +2,11 @@
 
 Production-ready Flask backend using MongoDB and deterministic mock data.
 
+<<<<<<< HEAD
+=======
+**Full stack architecture (Flutter + API + claim flow):** see [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
+
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 ## Project Structure
 - **app/**: Core application code
   - **routes/**: API Blueprints
@@ -51,3 +56,32 @@ Production-ready Flask backend using MongoDB and deterministic mock data.
 ### 3. Health Check
 - **GET** `/health`
 - **Response**: `{"status": "ok"}`
+<<<<<<< HEAD
+=======
+
+## Demo Mode Quick Start
+
+To run the automated Ravi presentation scenario (live auto-trigger pipeline):
+
+1. **Enable Demo Mode**
+   Set `DEMO_MODE=true` in your `.env` file.
+
+2. **Run the Scenario Script**
+   Execute the terminal playback:
+   ```bash
+   python demo/run_demo.py
+   ```
+
+3. **Expected Output**
+   The script will walk through:
+   - Initializing worker "Ravi" (Smart Tier, `ravi@paytm`)
+   - Auto-triggering a Rain event (52 mm/hr in Koramangala)
+   - Dispatching the 10-step Verify & Payout Orchestrator
+   - Outputting each processed step visually, ending with a final `paid` terminal state to the mocked UPI.
+
+4. **Testing Payment Failures** 
+   You can manually edit `demo/run_demo.py` and change the UPI to `fail@ybl` to test out the payment failure branch (Step 9 rejection).
+
+5. **Resetting Data**
+   Run `python demo/reset_demo.py` to seamlessly wipe demo data before the next run.
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f

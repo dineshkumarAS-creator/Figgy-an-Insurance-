@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   // Brand Colors
+<<<<<<< HEAD
   static const Color brandPrimary = Color(0xFFFF6A2A);
   static const Color brandAccent = Color(0xFFFF7A00);
   static const Color brandGradientStart = Color(0xFF8A0F3C);
@@ -13,6 +14,25 @@ class AppColors {
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFEF4444);
   static const Color info = Color(0xFF3B82F6);
+=======
+  static const Color brandPrimary = Color(0xFFFF6A2A); // Figgy Orange
+  static const Color brandDeepBlue = Color(0xFF111827); // Premium Fintech Blue
+  static const Color brandAccent = Color(0xFFFF7A00);
+  static const Color brandGradientStart = Color(0xFF8A0F3C);
+  static const Color brandGradientEnd = Color(0xFFFF6A2A);
+  
+  // Semantic Colors
+  static const Color success = Color(0xFF10B981); // Emerald Green
+  static const Color dangerSoft = Color(0xFFFEF2F2); // Red background
+  static const Color dangerText = Color(0xFFDC2626); // Refined Red text (slightly more premium)
+  static const Color bgPremium = Color(0xFFF8F9FB); // Soft Fintech Background
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color warningLight = Color(0xFFFFFBEB); // Light background for high-trust warnings
+  static const Color error = Color(0xFFEF4444);
+  static const Color info = Color(0xFF3B82F6);
+  static const Color brandOrange = Color(0xFFFF6A2A); // Warning/Safety Orange
+  static const Color brandOrangeSoft = Color(0xFFFFF7ED); // Light background for warnings
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
   // Neutral Text Colors
   static const Color textPrimary = Color(0xFF111827);

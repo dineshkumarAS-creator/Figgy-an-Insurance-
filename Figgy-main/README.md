@@ -1,6 +1,10 @@
 # figgy_app
 
+<<<<<<< HEAD
 A new Flutter project.
+=======
+Figgy GigShield Flutter worker app. **Full stack architecture:** see the monorepo [`ARCHITECTURE.md`](../ARCHITECTURE.md) (parent folder).
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
 ## Getting Started
 

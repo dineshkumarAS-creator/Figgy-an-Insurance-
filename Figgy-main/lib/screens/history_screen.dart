@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:figgy_app/theme/app_theme.dart';
+<<<<<<< HEAD
 import 'package:figgy_app/screens/demand_screen.dart';
+=======
+import 'package:figgy_app/models/ride.dart';
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart' hide Path;
@@ -13,6 +14,54 @@ import 'package:figgy_app/screens/claim_processing_screen.dart';
 
 class ProofOfWorkScreen extends StatelessWidget {
   const ProofOfWorkScreen({super.key});
+=======
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:http/http.dart' as http;
+import 'package:figgy_app/theme/app_theme.dart';
+import 'package:figgy_app/routes.dart';
+import 'package:figgy_app/screens/check_row_widget.dart';
+import 'package:figgy_app/screens/progress_pill_widget.dart';
+
+class ProofOfWorkScreen extends StatefulWidget {
+  final String claimId;
+
+  const ProofOfWorkScreen({super.key, required this.claimId});
+
+  @override
+  State<ProofOfWorkScreen> createState() => _ProofOfWorkScreenState();
+}
+
+class _ProofOfWorkScreenState extends State<ProofOfWorkScreen> {
+  bool _isLoading = true;
+  Map<String, dynamic>? _data;
+  Map<String, dynamic>? _stats;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchData();
+  }
+
+  Future<void> _fetchData() async {
+    try {
+      final host = Platform.isAndroid ? '10.0.2.2' : 'localhost';
+      final res = await http.get(Uri.parse('http://$host:5000/api/claim/pow_status/${widget.claimId}'));
+      if (res.statusCode == 200) {
+        setState(() {
+          _data = jsonDecode(res.body);
+          _isLoading = false;
+        });
+      } else {
+        setState(() => _isLoading = false);
+      }
+    } catch (e) {
+      setState(() => _isLoading = false);
+    }
+  }
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +82,7 @@ class ProofOfWorkScreen extends StatelessWidget {
             color: AppColors.textPrimary,
           ),
         ),
+<<<<<<< HEAD
         actions: [
           Container(
             margin: const EdgeInsets.only(right: 16),
@@ -99,6 +149,52 @@ class ProofOfWorkScreen extends StatelessWidget {
     );
   }
 
+=======
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator(color: AppColors.brandPrimary))
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final double hPadding = constraints.maxWidth > 600 ? constraints.maxWidth * 0.15 : 24.0;
+                
+                return SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: hPadding, vertical: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                    // Progress Bar Pill (Step 1)
+                      const ProgressPillWidget(),
+                      const SizedBox(height: 24),
+
+                      // SECTION 1 — Status Header
+                      _buildStatusHeader(),
+                      const SizedBox(height: 32),
+
+                      // SECTION 2 — Timeline
+                      _buildTimelineSection(),
+                      const SizedBox(height: 32),
+
+                      // SECTION 3 — Security Checks
+                      _buildAntiSpoofingSection(),
+                      const SizedBox(height: 32),
+
+                      // SECTION 4 — Verification Result (Risk Level)
+                      _buildRiskSection(),
+                      const SizedBox(height: 32),
+
+                      // SECTION 5 — Bottom CTA
+                      _buildActionButtons(context),
+                      const SizedBox(height: 64),
+                    ],
+                  ),
+                );
+              },
+            ),
+    );
+  }
+
+  // ── SECTION 1: Status Banner ──────────────────────────────────────────────
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
   Widget _buildStatusHeader() {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -107,10 +203,15 @@ class ProofOfWorkScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
+<<<<<<< HEAD
+=======
+        crossAxisAlignment: CrossAxisAlignment.start,
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: const BoxDecoration(color: Color(0xFF34D399), shape: BoxShape.circle),
+<<<<<<< HEAD
             child: const Icon(Icons.verified_rounded, color: Colors.white, size: 20),
           ),
           const SizedBox(width: 20),
@@ -120,12 +221,36 @@ class ProofOfWorkScreen extends StatelessWidget {
               Text('Activity Verified', style: AppTypography.h3.copyWith(color: const Color(0xFF065F46), fontWeight: FontWeight.w800)),
               Text('Fraud checks passed successfully', style: AppTypography.bodySmall.copyWith(color: const Color(0xFF047857), fontWeight: FontWeight.w600)),
             ],
+=======
+            child: const Icon(Icons.check_rounded, color: Colors.white, size: 28),
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Your Activity is Verified',
+                  style: AppTypography.h3.copyWith(color: const Color(0xFF065F46), fontWeight: FontWeight.bold, fontSize: 20),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'We checked your work records. Everything looks good.',
+                  style: AppTypography.bodySmall.copyWith(color: const Color(0xFF047857), fontWeight: FontWeight.w600, height: 1.4),
+                ),
+              ],
+            ),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
           ),
         ],
       ),
     );
   }
 
+<<<<<<< HEAD
+=======
+  // ── SECTION 2: Timeline ───────────────────────────────────────────────────
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
   Widget _buildTimelineSection() {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -133,16 +258,27 @@ class ProofOfWorkScreen extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
+<<<<<<< HEAD
         boxShadow: AppStyles.softShadow,
+=======
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+<<<<<<< HEAD
           Text('WORKER ACTIVITY TIMELINE', style: AppTypography.small.copyWith(fontWeight: FontWeight.w800, color: AppColors.textMuted, fontSize: 10, letterSpacing: 0.5)),
           const SizedBox(height: 24),
           _buildTimelineNode('08:00 AM', 'Device Authenticated', true, false),
           _buildTimelineNode('08:15 AM - 01:00 PM', 'Active Route', false, false),
           _buildTimelineNode('01:05 PM', 'Data Integrity Validated', false, true),
+=======
+          Text('What we checked', style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          const SizedBox(height: 24),
+          _buildTimelineNode('08:00 AM', 'Your app was active', true, false),
+          _buildTimelineNode('08:15 AM - 01:00 PM', 'You were on your delivery route', false, false),
+          _buildTimelineNode('01:05 PM', 'Your location data checks out', false, true),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
         ],
       ),
     );
@@ -155,6 +291,7 @@ class ProofOfWorkScreen extends StatelessWidget {
         Column(
           children: [
             Container(
+<<<<<<< HEAD
               width: 16,
               height: 16,
               decoration: BoxDecoration(
@@ -162,6 +299,14 @@ class ProofOfWorkScreen extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2),
                 boxShadow: [BoxShadow(color: AppColors.brandPrimary.withOpacity(0.3), blurRadius: 4)],
+=======
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                color: AppColors.brandPrimary,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.surface, width: 2),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
               ),
             ),
             if (!isLast)
@@ -173,7 +318,12 @@ class ProofOfWorkScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(time, style: AppTypography.small.copyWith(color: AppColors.brandPrimary, fontWeight: FontWeight.w800, fontSize: 10)),
+<<<<<<< HEAD
             Text(title, style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary, fontSize: 16)),
+=======
+            const SizedBox(height: 2),
+            Text(title, style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w700, color: AppColors.textSecondary, fontSize: 14)),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
             if (!isLast) const SizedBox(height: 16),
           ],
         ),
@@ -181,10 +331,15 @@ class ProofOfWorkScreen extends StatelessWidget {
     );
   }
 
+<<<<<<< HEAD
+=======
+  // ── SECTION 3: Security Checks ────────────────────────────────────────────
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
   Widget _buildAntiSpoofingSection() {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
+<<<<<<< HEAD
         color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFE5E7EB)),
@@ -306,10 +461,13 @@ class ProofOfWorkScreen extends StatelessWidget {
       height: 200,
       width: double.infinity,
       decoration: BoxDecoration(
+=======
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
+<<<<<<< HEAD
       child: ClipRRect(
         borderRadius: BorderRadius.circular(19),
         child: Stack(
@@ -440,10 +598,13 @@ class ProofOfWorkScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [BoxShadow(color: AppColors.brandPrimary.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8))],
       ),
+=======
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+<<<<<<< HEAD
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('PROOF-OF-WORK TOKEN', style: AppTypography.small.copyWith(color: Colors.white.withOpacity(0.8), fontWeight: FontWeight.w800, letterSpacing: 0.5)),
@@ -471,19 +632,167 @@ class ProofOfWorkScreen extends StatelessWidget {
               child: Text('REGENERATE TOKEN', style: AppTypography.small.copyWith(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.0)),
             ),
           ),
+=======
+            children: [
+              const Icon(Icons.lock_rounded, color: AppColors.textMuted, size: 16),
+              const SizedBox(width: 8),
+              Text('Security Checks', style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: const Color(0xFF10B981).withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+            child: Row(
+              children: [
+                const Icon(Icons.verified_user_rounded, color: Color(0xFF10B981), size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text('Everything looks genuine — no issues found', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w800, color: const Color(0xFF047857))),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const CheckRowWidget(title: 'Natural movement pattern'),
+          const CheckRowWidget(title: 'Route matches real roads'),
+          const CheckRowWidget(title: 'Your timing made sense'),
+          const CheckRowWidget(title: 'Phone sensors confirmed'),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
         ],
       ),
     );
   }
 
+<<<<<<< HEAD
+=======
+  // ── SECTION 4: Verification Result ────────────────────────────────────────
+  Widget _buildRiskSection() {
+    final String risk = _data?['risk_level'] ?? 'LOW';
+    final bool instantEligible = _data?['eligible_for_instant_payout'] ?? true;
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Verification Result', style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          const SizedBox(height: 20),
+          _buildRiskGauge(risk),
+          const SizedBox(height: 24),
+          if (instantEligible)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFECFDF5),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF10B981).withOpacity(0.2)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('ELIGIBLE FOR INSTANT PAYOUT', style: AppTypography.small.copyWith(color: const Color(0xFF065F46), fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                        const SizedBox(height: 2),
+                        Text("Based on your activity today — we're ready to process your claim.", style: AppTypography.small.copyWith(color: const Color(0xFF047857), fontWeight: FontWeight.w600, fontSize: 10, height: 1.3)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.2)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.hourglass_empty_rounded, color: Color(0xFFD97706), size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('An admin will review your claim shortly', style: AppTypography.bodySmall.copyWith(color: const Color(0xFF92400E), fontWeight: FontWeight.bold))),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRiskGauge(String currentRisk) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              flex: 1,
+              child: Column(
+                children: [
+                  Container(height: 8, decoration: BoxDecoration(color: currentRisk == 'LOW' ? const Color(0xFF10B981) : AppColors.border, borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)))),
+                  const SizedBox(height: 6),
+                  Text('LOW', style: AppTypography.small.copyWith(fontSize: 9, fontWeight: FontWeight.w900, color: currentRisk == 'LOW' ? const Color(0xFF10B981) : AppColors.textMuted)),
+                  Text('Ready to pay', style: AppTypography.small.copyWith(fontSize: 8, color: AppColors.textMuted)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 2),
+            Expanded(
+              flex: 1,
+              child: Column(
+                children: [
+                  Container(height: 8, color: currentRisk == 'MEDIUM' ? const Color(0xFFFDE68A) : AppColors.border),
+                  const SizedBox(height: 6),
+                  Text('MEDIUM', style: AppTypography.small.copyWith(fontSize: 9, fontWeight: FontWeight.w900, color: currentRisk == 'MEDIUM' ? const Color(0xFFD97706) : AppColors.textMuted)),
+                  Text('Quick check needed', style: AppTypography.small.copyWith(fontSize: 8, color: AppColors.textMuted, overflow: TextOverflow.ellipsis)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 2),
+            Expanded(
+              flex: 1,
+              child: Column(
+                children: [
+                  Container(height: 8, decoration: BoxDecoration(color: currentRisk == 'HIGH' ? const Color(0xFFEF4444) : AppColors.border, borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)))),
+                  const SizedBox(height: 6),
+                  Text('HIGH', style: AppTypography.small.copyWith(fontSize: 9, fontWeight: FontWeight.w900, color: currentRisk == 'HIGH' ? const Color(0xFFEF4444) : AppColors.textMuted)),
+                  Text('Admin review', style: AppTypography.small.copyWith(fontSize: 8, color: AppColors.textMuted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ── Action Buttons ────────────────────────────────────────────────────────
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
   Widget _buildActionButtons(BuildContext context) {
     return Column(
       children: [
         SizedBox(
           width: double.infinity,
+<<<<<<< HEAD
           height: 52,
           child: ElevatedButton(
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClaimProcessingScreen())),
+=======
+          height: 54,
+          child: ElevatedButton(
+            onPressed: () => Navigator.pushReplacementNamed(context, AppRoutes.claimProcessing, arguments: ClaimProcessingArgs(claimId: widget.claimId)),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.brandPrimary,
               foregroundColor: Colors.white,
@@ -493,13 +802,20 @@ class ProofOfWorkScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+<<<<<<< HEAD
                 Text('CONTINUE TO CLAIM PROCESSING', style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
                 const SizedBox(width: 12),
                 const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+=======
+                Text('Continue to Payout', style: AppTypography.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
               ],
             ),
           ),
         ),
+<<<<<<< HEAD
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
@@ -514,13 +830,23 @@ class ProofOfWorkScreen extends StatelessWidget {
             ),
             child: Text('BACK', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           ),
+=======
+        const SizedBox(height: 16),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text('Back', style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600, decoration: TextDecoration.underline)),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
         ),
       ],
     );
   }
+<<<<<<< HEAD
 
 
 }
 
 
 
+=======
+}
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f

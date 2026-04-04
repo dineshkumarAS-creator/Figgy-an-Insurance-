@@ -3,6 +3,13 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+<<<<<<< HEAD
+=======
+  file_selector_windows
+  firebase_core
+  share_plus
+  url_launcher_windows
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
