@@ -1,7 +1,10 @@
 import 'dart:math' as math;
+import 'dart:async';
+import 'package:figgy_app/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:figgy_app/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:figgy_app/services/api_service.dart';
 
 class RadarScreen extends StatefulWidget {
   const RadarScreen({super.key});
@@ -11,22 +14,184 @@ class RadarScreen extends StatefulWidget {
 }
 
 class _RadarScreenState extends State<RadarScreen> {
-  String _workerZone = 'Central';
-  String _policyStatus = 'active';
   int _selectedTab = 0;
+  final _apiService = ApiService();
+  bool _isLoading = true;
+  bool _isForecastLoading = true;
+  bool _isAlertsLoading = true;
+  bool _isRadarForecastLoading = true;
+  Map<String, dynamic>? _radarData;
+  Map<String, dynamic>? _forecastData;
+  Map<String, dynamic>? _alertData;
+  Map<String, dynamic>? _radarForecastData;
+  Timer? _pollingTimer;
+  Timer? _forecastTimer;
+  Timer? _alertsTimer;
+  Timer? _radarForecastTimer;
+  StreamSubscription? _notificationSub;
+  int _previousEarned = 0;
+  int _currentEarned = 0;
 
   @override
   void initState() {
     super.initState();
-    _initData();
+    _loadInitialState();
+
+    // FCM Refresh Trigger: Re-fetch layout/earnings immediately when claim state changes
+    _notificationSub = NotificationService().dataStream.listen((data) {
+      if (data['action'] == 'refresh_earnings_forecast') {
+        debugPrint(
+          '[RadarScreen] FCM Trigger: action=refresh_earnings_forecast',
+        );
+        _fetchForecastData();
+        _fetchRadarData();
+      }
+    });
   }
 
-  Future<void> _initData() async {
+  Future<void> _loadInitialState() async {
+    await Future.wait([_fetchRadarData(), _fetchForecastData()]);
+  }
+
+  Future<void> _fetchForecastData() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _workerZone = prefs.getString('zone') ?? 'Central';
-      _policyStatus = prefs.getString('policy_status') ?? 'active';
-    });
+    final workerId = prefs.getString('worker_id') ?? 'DEMO_WORKER';
+    try {
+      final data = await _apiService.getEarningsForecast(workerId);
+      if (mounted) {
+        setState(() {
+          _forecastData = data;
+          _isForecastLoading = false;
+
+          if (data['earned_today_inr'] != null) {
+            _previousEarned = _currentEarned;
+            _currentEarned = (data['earned_today_inr'] as num).toInt();
+          }
+        });
+        final pollInterval = data['poll_interval_sec'] as int? ?? 300;
+        _forecastTimer?.cancel();
+        _forecastTimer = Timer(
+          Duration(seconds: pollInterval),
+          _fetchForecastData,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isForecastLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _fetchRadarAlerts() async {
+    final prefs = await SharedPreferences.getInstance();
+    final workerId = prefs.getString('worker_id') ?? 'DEMO_WORKER';
+    final workerZone = _radarData?['worker_zone'] as String?;
+    if (workerZone == null || workerZone.isEmpty) return;
+
+    try {
+      final data = await _apiService.getRadarAlerts(
+        workerId: workerId,
+        workerZone: workerZone,
+      );
+
+      if (mounted) {
+        setState(() {
+          _alertData = data;
+          _isAlertsLoading = false;
+        });
+
+        final pollInterval = data['poll_interval_sec'] as int? ?? 60;
+        _alertsTimer?.cancel();
+        _alertsTimer = Timer(
+          Duration(seconds: pollInterval),
+          _fetchRadarAlerts,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isAlertsLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _fetchRadarForecast() async {
+    final prefs = await SharedPreferences.getInstance();
+    final workerId = prefs.getString('worker_id') ?? 'DEMO_WORKER';
+    final workerZone = _radarData?['worker_zone'] as String?;
+    if (workerZone == null || workerZone.isEmpty) return;
+
+    try {
+      final data = await _apiService.getRadarForecast(
+        workerId: workerId,
+        workerZone: workerZone,
+        hours: 4,
+      );
+
+      if (mounted) {
+        setState(() {
+          _radarForecastData = data;
+          _isRadarForecastLoading = false;
+        });
+
+        final pollInterval = 300; // 5 minutes
+        _radarForecastTimer?.cancel();
+        _radarForecastTimer = Timer(
+          Duration(seconds: pollInterval),
+          _fetchRadarForecast,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isRadarForecastLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _fetchRadarData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final workerId = prefs.getString('worker_id') ?? 'DEMO_WORKER';
+
+    try {
+      final data = await _apiService.getRadarZones(
+        workerId: workerId,
+        lat: 13.0827,
+        lng: 80.2707,
+      );
+      if (mounted) {
+        setState(() {
+          _radarData = data;
+          _isLoading = false;
+        });
+
+        final pollInterval = data['poll_interval_sec'] as int? ?? 60;
+        _pollingTimer?.cancel();
+        _pollingTimer = Timer(Duration(seconds: pollInterval), _fetchRadarData);
+        _fetchRadarAlerts();
+        _fetchRadarForecast();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _pollingTimer?.cancel();
+    _forecastTimer?.cancel();
+    _alertsTimer?.cancel();
+    _radarForecastTimer?.cancel();
+    _notificationSub?.cancel();
+    super.dispose();
   }
 
   @override
@@ -68,60 +233,102 @@ class _RadarScreenState extends State<RadarScreen> {
                 color: const Color(0xFFF3F4F6),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.notifications_none_rounded, color: Colors.black, size: 24),
+              child: const Icon(
+                Icons.notifications_none_rounded,
+                color: Colors.black,
+                size: 24,
+              ),
             ),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: _buildTopTabs(),
-            ),
-            const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: _buildRiskBanner(),
-            ),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('ZONE COMPASS', style: AppTypography.small.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700, letterSpacing: 1.0)),
-            ),
-            const SizedBox(height: 16),
-            _buildZoneCompassChart(),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('ZONES — TAP TO GO', style: AppTypography.small.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700, letterSpacing: 1.0)),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: _buildZoneList(),
-            ),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('YOUR EARNINGS TODAY', style: AppTypography.small.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700, letterSpacing: 1.0)),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: _buildEarningsRow(),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: _buildClaimStatusBanner(),
-            ),
-            const SizedBox(height: 100),
-          ],
-        ),
+        child: _isLoading
+            ? const Padding(
+                padding: EdgeInsets.all(40.0),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildTopTabs(),
+                  ),
+                  const SizedBox(height: 24),
+                  if (_selectedTab == 1) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: _buildForecastSection(),
+                    ),
+                  ] else if (_selectedTab == 2) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: _buildAlertsSection(),
+                    ),
+                  ] else ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: _buildRiskBanner(),
+                    ),
+                    const SizedBox(height: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Text(
+                        'ZONE COMPASS',
+                        style: AppTypography.small.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildZoneCompassChart(),
+                    const SizedBox(height: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Text(
+                        'ZONES — TAP TO GO',
+                        style: AppTypography.small.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: _buildZoneList(),
+                    ),
+                    const SizedBox(height: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Text(
+                        'YOUR EARNINGS TODAY',
+                        style: AppTypography.small.copyWith(
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: _buildEarningsRow(),
+                    ),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: _buildClaimStatusBanner(),
+                    ),
+                  ],
+                  const SizedBox(height: 100),
+                ],
+              ),
       ),
     );
   }
@@ -155,13 +362,23 @@ class _RadarScreenState extends State<RadarScreen> {
           decoration: BoxDecoration(
             color: isSelected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
-            boxShadow: isSelected ? [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4, offset: const Offset(0, 2))] : null,
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall.copyWith(
-              color: isSelected ? AppColors.brandPrimary : AppColors.textSecondary,
+              color: isSelected
+                  ? AppColors.brandPrimary
+                  : AppColors.textSecondary,
               fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
             ),
           ),
@@ -171,13 +388,34 @@ class _RadarScreenState extends State<RadarScreen> {
   }
 
   Widget _buildRiskBanner() {
+    if (_radarData == null) return const SizedBox.shrink();
+    final verdict = _radarData!['verdict'] as Map<String, dynamic>? ?? {};
+
+    final stateStr = verdict['state'] as String? ?? 'good';
+    Color bgColor = const Color(0xFFF0FDF4); // green
+    Color borderColor = const Color(0xFFBBF7D0);
+    Color textColor = const Color(0xFF166534);
+    Color pillBg = const Color(0xFFDCFCE7);
+
+    if (stateStr == 'moderate') {
+      bgColor = const Color(0xFFFFF7ED); // orange
+      borderColor = const Color(0xFFFED7AA);
+      textColor = const Color(0xFF9A3412);
+      pillBg = const Color(0xFFFFEDD5);
+    } else if (stateStr == 'high_risk') {
+      bgColor = const Color(0xFFFEF2F2); // red
+      borderColor = const Color(0xFFFECACA);
+      textColor = const Color(0xFF991B1B);
+      pillBg = const Color(0xFFFEE2E2);
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7ED),
+        color: bgColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFED7AA)),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,21 +423,40 @@ class _RadarScreenState extends State<RadarScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Be careful out there', style: AppTypography.h3.copyWith(fontWeight: FontWeight.w800, color: const Color(0xFF9A3412))),
+              Text(
+                verdict['title'] ?? '',
+                style: AppTypography.h3.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: textColor,
+                ),
+              ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFEDD5),
+                  color: pillBg,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text('Moderate', style: AppTypography.small.copyWith(color: const Color(0xFF9A3412), fontWeight: FontWeight.w800)),
+                child: Text(
+                  verdict['pill_label'] ?? '',
+                  style: AppTypography.small.copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            'Rain active in T Nagar. Zone C and A are clear — good to ride there now.',
-            style: AppTypography.bodyMedium.copyWith(color: const Color(0xFF9A3412), height: 1.5, fontWeight: FontWeight.w400),
+            verdict['subtitle'] ?? '',
+            style: AppTypography.bodyMedium.copyWith(
+              color: textColor,
+              height: 1.5,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ],
       ),
@@ -213,22 +470,32 @@ class _RadarScreenState extends State<RadarScreen> {
     const double cy = chartDiameter / 2;
 
     // Ring radii (proportional to fixed chart size)
-    const rInner  = chartDiameter * 0.10;
-    const rSafe   = chartDiameter * 0.22;
+    const rInner = chartDiameter * 0.10;
+    const rSafe = chartDiameter * 0.22;
     const rCaution = chartDiameter * 0.38;
-    const rAvoid  = chartDiameter * 0.50;
+    const rAvoid = chartDiameter * 0.50;
 
     // Zone positions
-    final dD = Offset(cx + math.cos(-math.pi * 0.5)  * rCaution * 0.9,
-                      cy + math.sin(-math.pi * 0.5)  * rCaution * 0.9);
-    final dB = Offset(cx + math.cos(math.pi * 0.9)   * rCaution * 0.78,
-                      cy + math.sin(math.pi * 0.9)   * rCaution * 0.78);
-    final dE = Offset(cx + math.cos(-math.pi * 0.08) * rCaution * 0.85,
-                      cy + math.sin(-math.pi * 0.08) * rCaution * 0.85);
-    final dA = Offset(cx + math.cos(math.pi * 0.65)  * rSafe * 1.5,
-                      cy + math.sin(math.pi * 0.65)  * rSafe * 1.5);
-    final dC = Offset(cx + math.cos(math.pi * 0.28)  * rSafe * 1.5,
-                      cy + math.sin(math.pi * 0.28)  * rSafe * 1.5);
+    final dD = Offset(
+      cx + math.cos(-math.pi * 0.5) * rCaution * 0.9,
+      cy + math.sin(-math.pi * 0.5) * rCaution * 0.9,
+    );
+    final dB = Offset(
+      cx + math.cos(math.pi * 0.9) * rCaution * 0.78,
+      cy + math.sin(math.pi * 0.9) * rCaution * 0.78,
+    );
+    final dE = Offset(
+      cx + math.cos(-math.pi * 0.08) * rCaution * 0.85,
+      cy + math.sin(-math.pi * 0.08) * rCaution * 0.85,
+    );
+    final dA = Offset(
+      cx + math.cos(math.pi * 0.65) * rSafe * 1.5,
+      cy + math.sin(math.pi * 0.65) * rSafe * 1.5,
+    );
+    final dC = Offset(
+      cx + math.cos(math.pi * 0.28) * rSafe * 1.5,
+      cy + math.sin(math.pi * 0.28) * rSafe * 1.5,
+    );
 
     return Container(
       width: double.infinity,
@@ -261,120 +528,239 @@ class _RadarScreenState extends State<RadarScreen> {
 
               // ── Avoid label (top) ───────────────────────────────────────────
               const Positioned(
-                top: 6, left: 0, right: 0,
+                top: 6,
+                left: 0,
+                right: 0,
                 child: Center(
-                  child: Text('Avoid',
-                    style: TextStyle(color: Color(0xFFEF4444), fontWeight: FontWeight.w700, fontSize: 10)),
+                  child: Text(
+                    'Avoid',
+                    style: TextStyle(
+                      color: Color(0xFFEF4444),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
               ),
               // ── Safe label (left) ──────────────────────────────────────────
               Positioned(
-                left: 6, top: cy - 8,
-                child: const Text('Safe',
-                  style: TextStyle(color: Color(0xFF22C55E), fontWeight: FontWeight.w700, fontSize: 10)),
+                left: 6,
+                top: cy - 8,
+                child: const Text(
+                  'Safe',
+                  style: TextStyle(
+                    color: Color(0xFF22C55E),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 10,
+                  ),
+                ),
               ),
               // ── Caution label (right) ──────────────────────────────────────
               Positioned(
-                right: 6, top: cy - 8,
-                child: const Text('Caution',
-                  style: TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.w700, fontSize: 10)),
+                right: 6,
+                top: cy - 8,
+                child: const Text(
+                  'Caution',
+                  style: TextStyle(
+                    color: Color(0xFFF59E0B),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 10,
+                  ),
+                ),
               ),
               // ── Safe label (bottom) ────────────────────────────────────────
               const Positioned(
-                bottom: 6, left: 0, right: 0,
+                bottom: 6,
+                left: 0,
+                right: 0,
                 child: Center(
-                  child: Text('Safe',
-                    style: TextStyle(color: Color(0xFF22C55E), fontWeight: FontWeight.w700, fontSize: 10)),
+                  child: Text(
+                    'Safe',
+                    style: TextStyle(
+                      color: Color(0xFF22C55E),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
               ),
 
               // ── Zone D (top — red avoid) ───────────────────────────────────
               Positioned(
-                left: dD.dx - 22, top: dD.dy - 26,
+                left: dD.dx - 22,
+                top: dD.dy - 26,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(width: 12, height: 12,
-                      decoration: const BoxDecoration(color: Color(0xFFEF4444), shape: BoxShape.circle)),
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFEF4444),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    const Text('Zone D', style: TextStyle(color: Color(0xFF7F1D1D), fontWeight: FontWeight.w700, fontSize: 10)),
+                    const Text(
+                      'Zone D',
+                      style: TextStyle(
+                        color: Color(0xFF7F1D1D),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                      ),
+                    ),
                   ],
                 ),
               ),
 
               // ── Zone B (left — orange) ─────────────────────────────────────
               Positioned(
-                left: dB.dx - 22, top: dB.dy - 22,
+                left: dB.dx - 22,
+                top: dB.dy - 22,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(width: 11, height: 11,
-                      decoration: const BoxDecoration(color: Color(0xFFF97316), shape: BoxShape.circle)),
+                    Container(
+                      width: 11,
+                      height: 11,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF97316),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    const Text('Zone B', style: TextStyle(color: Color(0xFF1C1917), fontWeight: FontWeight.w700, fontSize: 10)),
+                    const Text(
+                      'Zone B',
+                      style: TextStyle(
+                        color: Color(0xFF1C1917),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                      ),
+                    ),
                   ],
                 ),
               ),
 
               // ── Zone E (right — orange) ────────────────────────────────────
               Positioned(
-                left: dE.dx - 22, top: dE.dy - 22,
+                left: dE.dx - 22,
+                top: dE.dy - 22,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(width: 11, height: 11,
-                      decoration: const BoxDecoration(color: Color(0xFFF97316), shape: BoxShape.circle)),
+                    Container(
+                      width: 11,
+                      height: 11,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF97316),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    const Text('Zone E', style: TextStyle(color: Color(0xFF1C1917), fontWeight: FontWeight.w700, fontSize: 10)),
+                    const Text(
+                      'Zone E',
+                      style: TextStyle(
+                        color: Color(0xFF1C1917),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                      ),
+                    ),
                   ],
                 ),
               ),
 
               // ── Zone A (bottom-left — green + check) ──────────────────────
               Positioned(
-                left: dA.dx - 26, top: dA.dy - 20,
+                left: dA.dx - 26,
+                top: dA.dy - 20,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(width: 10, height: 10,
-                          decoration: const BoxDecoration(color: Color(0xFF22C55E), shape: BoxShape.circle)),
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF22C55E),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
                         const SizedBox(width: 2),
-                        const Icon(Icons.check_circle_rounded, color: Color(0xFF22C55E), size: 12),
+                        const Icon(
+                          Icons.check_circle_rounded,
+                          color: Color(0xFF22C55E),
+                          size: 12,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 3),
-                    const Text('Zone A', style: TextStyle(color: Color(0xFF1C1917), fontWeight: FontWeight.w700, fontSize: 10)),
+                    const Text(
+                      'Zone A',
+                      style: TextStyle(
+                        color: Color(0xFF1C1917),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                      ),
+                    ),
                   ],
                 ),
               ),
 
               // ── Zone C (bottom-right — badge) ──────────────────────────────
               Positioned(
-                left: dC.dx - 30, top: dC.dy - 20,
+                left: dC.dx - 30,
+                top: dC.dy - 20,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(width: 10, height: 10,
-                      decoration: const BoxDecoration(color: Color(0xFFF97316), shape: BoxShape.circle)),
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF97316),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                     const SizedBox(height: 3),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Color(0xFFFBD38D), width: 1.5),
-                        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                        border: Border.all(
+                          color: Color(0xFFFBD38D),
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black12, blurRadius: 4),
+                        ],
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('Zone C', style: TextStyle(
-                            color: Colors.black, fontWeight: FontWeight.w900, fontSize: 10, height: 1.2)),
-                          Text('Best now', style: TextStyle(
-                            color: Color(0xFF9A3412), fontWeight: FontWeight.w600, fontSize: 8, height: 1.2)),
+                          Text(
+                            'Zone C',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 10,
+                              height: 1.2,
+                            ),
+                          ),
+                          Text(
+                            'Best now',
+                            style: TextStyle(
+                              color: Color(0xFF9A3412),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 8,
+                              height: 1.2,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -384,22 +770,42 @@ class _RadarScreenState extends State<RadarScreen> {
 
               // ── Center — You / T Nagar ─────────────────────────────────────
               Positioned(
-                left: cx - 28, top: cy - 28,
+                left: cx - 28,
+                top: cy - 28,
                 child: Container(
-                  width: 56, height: 56,
+                  width: 56,
+                  height: 56,
                   decoration: BoxDecoration(
                     color: const Color(0xFFEA7B4B).withOpacity(0.9),
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: const Color(0xFFEA7B4B).withOpacity(0.3), blurRadius: 8)],
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFEA7B4B).withOpacity(0.3),
+                        blurRadius: 8,
+                      ),
+                    ],
                   ),
                   alignment: Alignment.center,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: const [
-                      Text('You', style: TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11, height: 1.1)),
-                      Text('T Nagar', style: TextStyle(
-                        color: Colors.white70, fontSize: 8, height: 1.1)),
+                      Text(
+                        'You',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 11,
+                          height: 1.1,
+                        ),
+                      ),
+                      Text(
+                        'T Nagar',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 8,
+                          height: 1.1,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -411,53 +817,427 @@ class _RadarScreenState extends State<RadarScreen> {
     );
   }
 
+  Widget _buildForecastSection() {
+    if (_isRadarForecastLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.0),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
 
-  Widget _buildZoneList() {
+    if (_radarForecastData == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.0),
+        child: Center(child: Text('Unable to load forecast.')),
+      );
+    }
+
+    final verdict =
+        _radarForecastData!['verdict'] as Map<String, dynamic>? ?? {};
+    final blocks = _radarForecastData!['blocks'] as List<dynamic>? ?? [];
+    final bestWindowLabel =
+        _radarForecastData!['best_window_label'] as String? ?? '';
+    final bestWindowInr =
+        _radarForecastData!['best_window_est_inr'] as int? ?? 0;
+    final bestWindowPct =
+        _radarForecastData!['best_window_pct_above_avg'] as int? ?? 0;
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildZoneCard(
-          zone: 'Adyar',
-          zoneKey: 'C',
-          distance: '3.2 km',
-          time: '8 min away',
-          status: 'Best now',
-          statusColor: AppColors.brandPrimary,
-          badges: ['+₹180 boost', '12 orders', 'No rain', 'Low traffic'],
-          isRecommended: true,
+        // Verdict banner
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFECFDF5),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFFBBF7D0)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                verdict['title'] ?? 'Weather forecast',
+                style: AppTypography.h3.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF166534),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                verdict['subtitle'] ?? '',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: const Color(0xFF166534),
+                  height: 1.5,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 16),
-        _buildZoneCard(
-          zone: 'Anna Nagar',
-          zoneKey: 'A',
-          distance: '1.8 km',
-          time: '5 min away',
-          status: 'Safe',
-          statusColor: Colors.green,
-          badges: ['+₹90 est.', '9 orders', 'Partly cloudy'],
-          isAlternative: true,
-        ),
-        const SizedBox(height: 16),
-        _buildZoneCard(
-          zone: 'T Nagar',
-          zoneKey: 'B',
-          distance: '0 km',
-          time: 'you are here',
-          status: 'Caution',
-          statusColor: Colors.orange,
-          badges: ['5 orders', 'Rain active', 'Orders dropping'],
-          child: _buildZoneActionRow('Protection auto-on', 'View shield'),
-        ),
-        const SizedBox(height: 16),
-        _buildZoneCard(
-          zone: 'Nungambakkam',
-          zoneKey: 'D',
-          distance: '4.1 km',
-          time: '11 min away',
-          status: 'Avoid',
-          statusColor: Colors.red,
-          badges: ['Strike signal', '2 orders only'],
+        const SizedBox(height: 32),
+
+        // Time blocks
+        ...blocks.map((blockRaw) {
+          final block = blockRaw as Map<String, dynamic>;
+          final status = block['status'] as String? ?? 'active';
+          final severity = block['severity'] as String? ?? 'high';
+          final fillPct = block['fill_pct'] as int? ?? 0;
+
+          Color bgColor;
+          Color borderColor;
+          Color textColor;
+
+          if (fillPct >= 60) {
+            bgColor = const Color(0xFFFEF2F2);
+            borderColor = const Color(0xFFFECACA);
+            textColor = const Color(0xFF991B1B);
+          } else if (fillPct >= 30) {
+            bgColor = const Color(0xFFFFF7ED);
+            borderColor = const Color(0xFFFED7AA);
+            textColor = const Color(0xFF9A3412);
+          } else {
+            bgColor = const Color(0xFFECFDF5);
+            borderColor = const Color(0xFFBBF7D0);
+            textColor = const Color(0xFF166534);
+          }
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16.0),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        block['label'] ?? '',
+                        style: AppTypography.h3.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: textColor,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: borderColor.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          block['badge'] ?? '',
+                          style: AppTypography.small.copyWith(
+                            color: textColor,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // Fill bar
+                  Container(
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: fillPct / 100.0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: borderColor,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    block['subtitle'] ?? '',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: textColor,
+                      height: 1.5,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }),
+
+        const SizedBox(height: 24),
+
+        // Best window summary
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF0FDF4),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFBBF7D0)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Best window: $bestWindowLabel',
+                style: AppTypography.h3.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF166534),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '₹$bestWindowInr expected · +$bestWindowPct% above average',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: const Color(0xFF166534),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAlertsSection() {
+    if (_isAlertsLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.0),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_alertData == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.0),
+        child: Center(child: Text('Unable to load alerts.')),
+      );
+    }
+
+    final alerts = _alertData!['alerts'] as List<dynamic>? ?? [];
+    final allClear = _alertData!['all_clear'] as bool? ?? false;
+
+    if (allClear) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: const Color(0xFFECFDF5),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFBBF7D0)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: const [
+            Text(
+              'All clear in your area',
+              style: TextStyle(
+                color: Color(0xFF166534),
+                fontWeight: FontWeight.w800,
+                fontSize: 18,
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'Good conditions for riding · keep the route safe and steady.',
+              style: TextStyle(
+                color: Color(0xFF166534),
+                fontSize: 14,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (alerts.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40.0),
+        child: Center(child: Text('No alerts for your zone at the moment.')),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: alerts.map((rawAlert) {
+        final alert = rawAlert as Map<String, dynamic>;
+        final severity = alert['severity'] as String? ?? 'watch';
+        final Color leftColor;
+        switch (severity) {
+          case 'high':
+            leftColor = const Color(0xFFE24B4A);
+            break;
+          case 'medium':
+            leftColor = const Color(0xFFEF9F27);
+            break;
+          case 'watch':
+            leftColor = const Color(0xFF378ADD);
+            break;
+          default:
+            leftColor = const Color(0xFF378ADD);
+        }
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+              boxShadow: severity == 'high'
+                  ? [
+                      BoxShadow(
+                        color: leftColor.withAlpha((0.15 * 255).round()),
+                        blurRadius: 14,
+                        spreadRadius: 0,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 6,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    color: leftColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      bottomLeft: Radius.circular(16),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          alert['title'] ?? '',
+                          style: AppTypography.h3.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          alert['subtitle'] ?? '',
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.textSecondary,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: leftColor.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                severity.toUpperCase(),
+                                style: AppTypography.small.copyWith(
+                                  color: leftColor,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              alert['type'] ?? '',
+                              style: AppTypography.small.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildZoneList() {
+    if (_radarData == null) return const SizedBox.shrink();
+    final zonesRaw = _radarData!['zones'] as List<dynamic>? ?? [];
+
+    return Column(
+      children: zonesRaw.map((z) {
+        final zoneObj = z as Map<String, dynamic>;
+        Color statusColor = Colors.grey;
+        String statusLabel = 'Safe';
+        switch (zoneObj['status']) {
+          case 'best':
+            statusColor = AppColors.brandPrimary;
+            statusLabel = 'Best now';
+            break;
+          case 'safe':
+            statusColor = Colors.green;
+            statusLabel = 'Safe';
+            break;
+          case 'caution':
+            statusColor = Colors.orange;
+            statusLabel = 'Caution';
+            break;
+          case 'avoid':
+            statusColor = Colors.red;
+            statusLabel = 'Avoid';
+            break;
+        }
+
+        // Add dynamic earnings tag if present
+        final badges = <String>[];
+        if (zoneObj['earnings_boost_inr'] != null) {
+          badges.add('+₹${zoneObj['earnings_boost_inr']} boost');
+        }
+        badges.addAll(
+          (zoneObj['tags'] as List<dynamic>? ?? []).map((e) => e.toString()),
+        );
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 16.0),
+          child: _buildZoneCard(
+            zone: zoneObj['name'] ?? '',
+            zoneKey: zoneObj['id'] ?? '',
+            distance: '${zoneObj['distance_km']} km',
+            time: '${zoneObj['eta_min']} min away',
+            status: statusLabel,
+            statusColor: statusColor,
+            badges: badges,
+            isRecommended: zoneObj['recommended'] == true,
+            isAlternative:
+                zoneObj['status'] == 'safe' && zoneObj['recommended'] != true,
+          ),
+        );
+      }).toList(),
     );
   }
 
@@ -477,14 +1257,19 @@ class _RadarScreenState extends State<RadarScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isRecommended ? AppColors.brandPrimary : AppColors.border, width: isRecommended ? 1.5 : 1),
+        border: Border.all(
+          color: isRecommended ? AppColors.brandPrimary : AppColors.border,
+          width: isRecommended ? 1.5 : 1,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           if (isRecommended)
             Positioned(
-              left: 0, top: 0, bottom: 0,
+              left: 0,
+              top: 0,
+              bottom: 0,
               child: Container(width: 4, color: AppColors.brandPrimary),
             ),
           Padding(
@@ -503,7 +1288,10 @@ class _RadarScreenState extends State<RadarScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Center(
-                        child: Text(zoneKey, style: AppTypography.h3.copyWith(color: statusColor)),
+                        child: Text(
+                          zoneKey,
+                          style: AppTypography.h3.copyWith(color: statusColor),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -511,18 +1299,37 @@ class _RadarScreenState extends State<RadarScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(zone, style: AppTypography.bodyLarge.copyWith(fontWeight: FontWeight.w800, color: Colors.black)),
-                          Text('$distance • $time', style: AppTypography.bodySmall),
+                          Text(
+                            zone,
+                            style: AppTypography.bodyLarge.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            '$distance • $time',
+                            style: AppTypography.bodySmall,
+                          ),
                         ],
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Text(status, style: AppTypography.small.copyWith(color: statusColor, fontWeight: FontWeight.w800, fontSize: 11)),
+                      child: Text(
+                        status,
+                        style: AppTypography.small.copyWith(
+                          color: statusColor,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -575,7 +1382,11 @@ class _RadarScreenState extends State<RadarScreen> {
       decoration: BoxDecoration(
         color: isBoost ? const Color(0xFFECFDF5) : const Color(0xFFF3F4F6),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: isBoost ? const Color(0xFF10B981).withOpacity(0.5) : Colors.transparent),
+        border: Border.all(
+          color: isBoost
+              ? const Color(0xFF10B981).withOpacity(0.5)
+              : Colors.transparent,
+        ),
       ),
       child: Text(
         label,
@@ -596,7 +1407,13 @@ class _RadarScreenState extends State<RadarScreen> {
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppColors.border),
       ),
-      child: Text(label, style: AppTypography.bodySmall.copyWith(color: Colors.black, fontWeight: FontWeight.w800)),
+      child: Text(
+        label,
+        style: AppTypography.bodySmall.copyWith(
+          color: Colors.black,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
     );
   }
 
@@ -611,20 +1428,67 @@ class _RadarScreenState extends State<RadarScreen> {
   }
 
   Widget _buildEarningsRow() {
+    if (_isForecastLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_forecastData == null) {
+      return Text('Failed to load earnings', style: AppTypography.small);
+    }
+
+    final data = _forecastData!;
+    final rides = data['rides_completed'] ?? 0;
+    final activeClaim = data['active_claim_payout_inr'];
+    final expected = data['expected_no_disruption_inr'] ?? 0;
+    final netWithProtection = data['net_with_protection_inr'] ?? 0;
+
+    String rightCardLabel;
+    String rightCardSub;
+    bool rightCardHighlight;
+    int rightCardEffectiveValue;
+
+    if (activeClaim != null) {
+      rightCardLabel = 'With protection';
+      rightCardEffectiveValue = netWithProtection;
+      rightCardSub = '+₹$activeClaim claim';
+      rightCardHighlight = true;
+    } else {
+      rightCardLabel = 'Expected today';
+      rightCardEffectiveValue = expected;
+      rightCardSub = '';
+      rightCardHighlight = false;
+    }
+
     return Row(
       children: [
         Expanded(
-          child: _buildEarningCard('Earned so far', '₹300', '3 rides done'),
+          child: _AnimatedEarningsCard(
+            label: 'Earned so far',
+            previousValue: _previousEarned,
+            currentValue: _currentEarned,
+            sub: '$rides rides done',
+            isHighlight: false,
+          ),
         ),
         const SizedBox(width: 16),
         Expanded(
-          child: _buildEarningCard('With protection', '₹498', '+₹198 claim', isHighlight: true),
+          child: _AnimatedEarningsCard(
+            label: rightCardLabel,
+            previousValue: null,
+            currentValue: rightCardEffectiveValue,
+            sub: rightCardSub,
+            isHighlight: rightCardHighlight,
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildEarningCard(String label, String value, String sub, {bool isHighlight = false}) {
+  Widget _buildEarningCard(
+    String label,
+    String value,
+    String sub, {
+    bool isHighlight = false,
+  }) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -637,8 +1501,22 @@ class _RadarScreenState extends State<RadarScreen> {
         children: [
           Text(label, style: AppTypography.small),
           const SizedBox(height: 4),
-          Text(value, style: AppTypography.h1.copyWith(fontSize: 24, fontWeight: FontWeight.w900)),
-          Text(sub, style: AppTypography.small.copyWith(color: isHighlight ? AppColors.brandPrimary : AppColors.textSecondary, fontWeight: FontWeight.w700)),
+          Text(
+            value,
+            style: AppTypography.h1.copyWith(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          Text(
+            sub,
+            style: AppTypography.small.copyWith(
+              color: isHighlight
+                  ? AppColors.brandPrimary
+                  : AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
@@ -662,15 +1540,28 @@ class _RadarScreenState extends State<RadarScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0xFFFED7AA)),
             ),
-            child: const Icon(Icons.verified_user_outlined, color: Colors.orange, size: 24),
+            child: const Icon(
+              Icons.verified_user_outlined,
+              color: Colors.orange,
+              size: 24,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Smart Plan · claim processing', style: AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w800, color: Colors.black)),
-                Text('₹198 coming for rain disruption · tap to track', style: AppTypography.bodySmall.copyWith(fontSize: 12)),
+                Text(
+                  'Smart Plan · claim processing',
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: Colors.black,
+                  ),
+                ),
+                Text(
+                  '₹198 coming for rain disruption · tap to track',
+                  style: AppTypography.bodySmall.copyWith(fontSize: 12),
+                ),
               ],
             ),
           ),
@@ -678,8 +1569,144 @@ class _RadarScreenState extends State<RadarScreen> {
       ),
     );
   }
+}
 
+class _AnimatedEarningsCard extends StatefulWidget {
+  final String label;
+  final int? previousValue;
+  final int currentValue;
+  final String sub;
+  final bool isHighlight;
 
+  const _AnimatedEarningsCard({
+    required this.label,
+    this.previousValue,
+    required this.currentValue,
+    required this.sub,
+    this.isHighlight = false,
+  });
+
+  @override
+  State<_AnimatedEarningsCard> createState() => _AnimatedEarningsCardState();
+}
+
+class _AnimatedEarningsCardState extends State<_AnimatedEarningsCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+  bool _counterFinished = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeIn,
+    );
+
+    if (widget.previousValue == null ||
+        (widget.previousValue == widget.currentValue &&
+            widget.currentValue != 0)) {
+      _counterFinished = true;
+      _fadeController.value = 1.0;
+    } else {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (mounted) {
+          setState(() {
+            _counterFinished = true;
+          });
+          _fadeController.forward();
+        }
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(_AnimatedEarningsCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentValue != widget.currentValue) {
+      if (widget.previousValue != null &&
+          widget.previousValue != widget.currentValue) {
+        _counterFinished = false;
+        _fadeController.reset();
+        Future.delayed(const Duration(milliseconds: 600), () {
+          if (mounted) {
+            setState(() {
+              _counterFinished = true;
+            });
+            _fadeController.forward();
+          }
+        });
+      } else {
+        _counterFinished = true;
+        _fadeController.value = 1.0;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF9FAFB),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.label, style: AppTypography.small),
+          const SizedBox(height: 4),
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(
+              begin: (widget.previousValue ?? widget.currentValue).toDouble(),
+              end: widget.currentValue.toDouble(),
+            ),
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeOut,
+            builder: (context, value, child) {
+              return Text(
+                '₹${value.toInt()}',
+                style: AppTypography.h1.copyWith(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                ),
+              );
+            },
+          ),
+          if (widget.sub.isNotEmpty)
+            Opacity(
+              opacity: _counterFinished ? 1.0 : 0.0,
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Text(
+                  widget.sub,
+                  style: AppTypography.small.copyWith(
+                    color: widget.isHighlight
+                        ? const Color(0xFF059669)
+                        : AppColors.textSecondary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            )
+          else
+            const SizedBox(height: 14),
+        ],
+      ),
+    );
+  }
 }
 
 class _CompassPainter extends CustomPainter {
@@ -703,40 +1730,68 @@ class _CompassPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // ── Filled zones (outermost to innermost) ─────────────────────────────
     // Avoid zone — light red
-    canvas.drawCircle(center, rAvoid, Paint()
-      ..color = const Color(0xFFFEE2E2)
-      ..style = PaintingStyle.fill);
+    canvas.drawCircle(
+      center,
+      rAvoid,
+      Paint()
+        ..color = const Color(0xFFFEE2E2)
+        ..style = PaintingStyle.fill,
+    );
 
     // Ring outline for avoid
-    canvas.drawCircle(center, rAvoid, Paint()
-      ..color = const Color(0xFFFCA5A5)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1);
+    canvas.drawCircle(
+      center,
+      rAvoid,
+      Paint()
+        ..color = const Color(0xFFFCA5A5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
 
     // Caution zone — light amber
-    canvas.drawCircle(center, rCaution, Paint()
-      ..color = const Color(0xFFFEF3C7)
-      ..style = PaintingStyle.fill);
+    canvas.drawCircle(
+      center,
+      rCaution,
+      Paint()
+        ..color = const Color(0xFFFEF3C7)
+        ..style = PaintingStyle.fill,
+    );
 
-    canvas.drawCircle(center, rCaution, Paint()
-      ..color = const Color(0xFFFCD34D)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1);
+    canvas.drawCircle(
+      center,
+      rCaution,
+      Paint()
+        ..color = const Color(0xFFFCD34D)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
 
     // Safe zone — light green
-    canvas.drawCircle(center, rSafe, Paint()
-      ..color = const Color(0xFFDCFCE7)
-      ..style = PaintingStyle.fill);
+    canvas.drawCircle(
+      center,
+      rSafe,
+      Paint()
+        ..color = const Color(0xFFDCFCE7)
+        ..style = PaintingStyle.fill,
+    );
 
-    canvas.drawCircle(center, rSafe, Paint()
-      ..color = const Color(0xFF86EFAC)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1);
+    canvas.drawCircle(
+      center,
+      rSafe,
+      Paint()
+        ..color = const Color(0xFF86EFAC)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
 
     // Inner (You) zone — salmon/coral
-    canvas.drawCircle(center, rInner + 4, Paint()
-      ..color = const Color(0xFFEA7B4B).withOpacity(0.15)
-      ..style = PaintingStyle.fill);
+    canvas.drawCircle(
+      center,
+      rInner + 4,
+      Paint()
+        ..color = const Color(0xFFEA7B4B).withOpacity(0.15)
+        ..style = PaintingStyle.fill,
+    );
 
     // ── Dashed line from center to Zone C ────────────────────────────────
     final dashPaint = Paint()

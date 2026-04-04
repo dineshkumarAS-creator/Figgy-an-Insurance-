@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 import 'package:figgy_app/models/claim_model.dart';
 import 'package:figgy_app/config/api_base_url.dart';
-import 'package:figgy_app/theme/app_theme.dart';
 import 'package:figgy_app/widgets/receipt_row_widget.dart';
 
 // In case it's missing in other files, define the args object here to prevent compilation errors
@@ -50,7 +49,7 @@ class _ClaimDetailsScreenState extends State<ClaimDetailsScreen> with SingleTick
       final id = widget.claimId ?? widget.initialClaim?.claimId;
       if (id == null) throw Exception("No claim ID provided");
 
-      final res = await http.get(Uri.parse('${figgyApiBaseUrl}/api/claim/status/$id')).timeout(const Duration(seconds: 10));
+      final res = await http.get(Uri.parse('$figgyApiBaseUrl/api/claim/status/$id')).timeout(const Duration(seconds: 10));
       
       if (res.statusCode == 200) {
         setState(() {
@@ -237,8 +236,9 @@ class _ClaimDetailsScreenState extends State<ClaimDetailsScreen> with SingleTick
     final period = t['period'] ?? 'Unknown Time';
 
     IconData causeIcon = Icons.cloud_outlined;
-    if (cause.toLowerCase().contains("rain")) causeIcon = Icons.water_drop_outlined;
-    else if (cause.toLowerCase().contains("strike") || cause.toLowerCase().contains("unrest")) causeIcon = Icons.group_off_outlined;
+    if (cause.toLowerCase().contains("rain")) {
+      causeIcon = Icons.water_drop_outlined;
+    } else if (cause.toLowerCase().contains("strike") || cause.toLowerCase().contains("unrest")) causeIcon = Icons.group_off_outlined;
 
     return Container(
       padding: const EdgeInsets.all(20),

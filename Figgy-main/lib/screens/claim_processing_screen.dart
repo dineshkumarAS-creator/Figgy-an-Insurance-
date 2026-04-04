@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:figgy_app/routes.dart';
-import 'package:figgy_app/models/claim_model.dart';
 import 'package:figgy_app/config/api_base_url.dart';
 import 'package:figgy_app/features/profile/profile_screen.dart';
 import 'package:figgy_app/screens/claim_details_screen.dart';
@@ -83,7 +82,7 @@ class _ClaimProcessingScreenState extends State<ClaimProcessingScreen> with Tick
     if (_isTerminal) return;
 
     try {
-      final res = await http.get(Uri.parse('${figgyApiBaseUrl}/api/claim/status/${widget.claimId}'));
+      final res = await http.get(Uri.parse('$figgyApiBaseUrl/api/claim/status/${widget.claimId}'));
       
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -183,7 +182,7 @@ class _ClaimProcessingScreenState extends State<ClaimProcessingScreen> with Tick
   String get _formattedTime {
     final m = _elapsedSeconds ~/ 60;
     final s = _elapsedSeconds % 60;
-    return '${m}:${s.toString().padLeft(2, '0')}';
+    return '$m:${s.toString().padLeft(2, '0')}';
   }
 
   @override

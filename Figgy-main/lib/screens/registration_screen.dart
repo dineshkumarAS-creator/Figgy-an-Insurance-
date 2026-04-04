@@ -52,7 +52,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   String _selectedTier = 'Smart'; // 'Lite', 'Smart', 'Elite'
 
   // Step 4: Terms
-  bool _termsAgreed = false;
+  final bool _termsAgreed = false;
   List<dynamic> _termsSections = [];
   bool _isLoadingTerms = false;
 
@@ -693,7 +693,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               subtitle: Text(_t('req_loc'), style: AppTypography.small),
               value: _locationConsent,
               onChanged: (val) => setState(() => _locationConsent = val),
-              activeColor: AppColors.brandPrimary,
+              activeThumbColor: AppColors.brandPrimary,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             ),
           ),

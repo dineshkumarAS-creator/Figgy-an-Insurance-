@@ -7,9 +7,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:figgy_app/routes.dart';
 
 import 'package:figgy_app/services/navigation_service.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint("Firebase initialization failed: $e");
+  }
   final prefs = await SharedPreferences.getInstance();
   
   // For hackathon demo: You can comment this back in to force onboarding if needed

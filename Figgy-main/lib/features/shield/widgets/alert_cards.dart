@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/navigation/main_tab_scope.dart';
-import '../core/theme.dart';
 import '../screens/file_claim_screen.dart';
-import '../core/notifications.dart';
 
 class DisruptionAlertCard extends StatelessWidget {
   final Color accent;

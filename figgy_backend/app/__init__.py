@@ -10,6 +10,7 @@ from app.routes.demo import demo_bp
 from app.routes.admin import admin_bp
 from app.routes.telemetry_routes import telemetry_bp
 from app.routes.demand import demand_bp
+from app.routes.radar import radar_bp
 from app.utils.scheduler import init_scheduler
 
 def create_app():
@@ -31,7 +32,8 @@ def create_app():
     app.register_blueprint(demo_bp)
     app.register_blueprint(telemetry_bp)
     app.register_blueprint(demand_bp)
-    
+    app.register_blueprint(radar_bp)
+
     app.register_blueprint(admin_bp, url_prefix='/admin')
 
     # Ensure MongoDB indexes for claims (only runs when USE_DB=True)

@@ -5,8 +5,6 @@ import 'screens/claims_screen.dart';
 import 'core/theme.dart';
 import 'core/notifications.dart';
 import 'core/simulation_controller.dart';
-import 'widgets/rain_background.dart';
-import 'widgets/simulation_bottom_sheet.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});

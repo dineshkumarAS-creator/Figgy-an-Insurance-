@@ -29,6 +29,11 @@ memory_workers = [
 memory_claims = []
 
 # ---------------------------------------------------------------------------
+# Ride payout ledger (completed deliveries, IST calendar date)
+# ---------------------------------------------------------------------------
+memory_ride_payouts: list[dict] = []
+
+# ---------------------------------------------------------------------------
 # Claim Document Schema
 # All fields with types as comments — use as a template for new claim dicts.
 # ---------------------------------------------------------------------------
@@ -431,6 +436,7 @@ class Database:
                 )
                 if result.modified_count > 0:
                     logger.info(f"Claim '{claim_id}' updated to '{status}' in MongoDB.")
+                    self._notify_claim_state_change(claim_id, status)
                     return True
                 else:
                     logger.warning(f"Claim '{claim_id}' not found in MongoDB for update.")
@@ -443,10 +449,68 @@ class Database:
             if c.get("claim_id") == claim_id:
                 c.update(update_payload)
                 logger.info(f"Claim '{claim_id}' updated to '{status}' in Memory.")
+                self._notify_claim_state_change(claim_id, status)
                 return True
 
         logger.warning(f"Claim '{claim_id}' not found in Memory for update.")
         return False
+
+    # -----------------------------------------------------------------------
+    # Ride payouts — sum per worker per IST day (earnings_forecast)
+    # -----------------------------------------------------------------------
+
+    def insert_ride_payout(self, worker_id: str, amount_inr: int, ist_date: str) -> bool:
+        """Append one completed ride payout for an IST calendar day (YYYY-MM-DD)."""
+        doc = {
+            "worker_id": worker_id,
+            "amount_inr": int(amount_inr),
+            "ist_date": ist_date,
+            "completed_at": datetime.utcnow().isoformat() + "Z",
+        }
+        if self.is_db_enabled and (self._client or self.connect()):
+            try:
+                self.client[self.db_name].ride_payouts.insert_one(doc)
+                doc.pop("_id", None)
+                return True
+            except Exception as e:
+                logger.error(f"DB ride_payout insert error: {e}. Falling back to memory.")
+        memory_ride_payouts.append(doc)
+        return True
+
+    def sum_ride_payouts_ist_day(self, worker_id: str, ist_date: str) -> tuple[int, int]:
+        """Return (total_inr, ride_count) for worker on the given IST date."""
+        total = 0
+        count = 0
+        if self.is_db_enabled and (self._client or self.connect()):
+            try:
+                cur = self.client[self.db_name].ride_payouts.find(
+                    {"worker_id": worker_id, "ist_date": ist_date},
+                    {"_id": 0},
+                )
+                for row in cur:
+                    total += int(row.get("amount_inr") or 0)
+                    count += 1
+                return total, count
+            except Exception as e:
+                logger.error(f"DB sum_ride_payouts_ist_day error: {e}")
+        for r in memory_ride_payouts:
+            if r.get("worker_id") == worker_id and r.get("ist_date") == ist_date:
+                total += int(r.get("amount_inr") or 0)
+                count += 1
+        return total, count
+
+    def _notify_claim_state_change(self, claim_id: str, new_status: str) -> None:
+        try:
+            from app.utils.fcm_sync import push_earnings_forecast_refresh
+
+            doc = self.get_claim(claim_id)
+            if not doc:
+                return
+            wid = doc.get("worker_id")
+            if wid:
+                push_earnings_forecast_refresh(str(wid), str(claim_id), str(new_status))
+        except Exception as exc:
+            logger.debug("claim status → FCM hook skipped: %s", exc)
 
     @property
     def client(self):

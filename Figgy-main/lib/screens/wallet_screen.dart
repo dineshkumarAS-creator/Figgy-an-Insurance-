@@ -101,7 +101,7 @@ class _WalletScreenState extends State<WalletScreen> {
     final isPositive = _balance >= 0;
     final balanceColor = isPositive ? AppColors.success : AppColors.error;
     final sign = isPositive ? '' : '-';
-    final display = '${sign}₹${_balance.abs()}';
+    final display = '$sign₹${_balance.abs()}';
 
     return Container(
       padding: const EdgeInsets.all(20),

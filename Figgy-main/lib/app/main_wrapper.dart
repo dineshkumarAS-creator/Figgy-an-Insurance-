@@ -7,6 +7,7 @@ import 'package:figgy_app/features/radar/radar_screen.dart';
 import 'package:figgy_app/features/profile/profile_screen.dart';
 import 'package:figgy_app/features/shield/shield_timeline_tab_screen.dart';
 import 'package:figgy_app/features/shield/claims_tab_screen.dart';
+import 'package:figgy_app/services/notification_service.dart';
 
 class MainWrapper extends StatefulWidget {
   final int initialIndex;
@@ -45,6 +46,7 @@ class MainWrapperState extends State<MainWrapper> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+    NotificationService().init();
     _loadSavedStatus();
   }
 
@@ -78,14 +80,17 @@ class MainWrapperState extends State<MainWrapper> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator(color: AppColors.brandPrimary)),
+        body: Center(
+          child: CircularProgressIndicator(color: AppColors.brandPrimary),
+        ),
       );
     }
 
     return WillPopScope(
       onWillPop: () async {
+        final currentNavigator = _navigatorKeys[_currentIndex].currentState;
         final isFirstRouteInCurrentTab =
-            !await _navigatorKeys[_currentIndex].currentState!.maybePop();
+            currentNavigator == null || !await currentNavigator.maybePop();
         if (isFirstRouteInCurrentTab) {
           if (_currentIndex != 0) {
             setIndex(0);
@@ -100,11 +105,14 @@ class MainWrapperState extends State<MainWrapper> {
           body: IndexedStack(
             index: _currentIndex,
             children: [
-              const DemandScreen(),
-              const ShieldTimelineTabScreen(),
-              const ClaimsTabScreen(),
-              const RadarScreen(),
-              const ProfileScreen(),
+              _buildTabNavigator(_navigatorKeys[0], const DemandScreen()),
+              _buildTabNavigator(
+                _navigatorKeys[1],
+                const ShieldTimelineTabScreen(),
+              ),
+              _buildTabNavigator(_navigatorKeys[2], const ClaimsTabScreen()),
+              _buildTabNavigator(_navigatorKeys[3], const RadarScreen()),
+              _buildTabNavigator(_navigatorKeys[4], const ProfileScreen()),
             ],
           ),
           bottomNavigationBar: _buildBottomNav(),
@@ -113,10 +121,18 @@ class MainWrapperState extends State<MainWrapper> {
     );
   }
 
+  Widget _buildTabNavigator(GlobalKey<NavigatorState> key, Widget screen) {
+    return Navigator(
+      key: key,
+      onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => screen),
+    );
+  }
 
   Widget _buildBottomNav() {
-    final bool isElite = _tier.toLowerCase() == 'elite' &&
-        (_status.toLowerCase() == 'active' || _status.toLowerCase() == 'scheduled_cancel');
+    final bool isElite =
+        _tier.toLowerCase() == 'elite' &&
+        (_status.toLowerCase() == 'active' ||
+            _status.toLowerCase() == 'scheduled_cancel');
 
     return Container(
       decoration: BoxDecoration(
@@ -127,7 +143,7 @@ class MainWrapperState extends State<MainWrapper> {
             color: Colors.black.withOpacity(0.04),
             blurRadius: 10,
             offset: const Offset(0, -4),
-          )
+          ),
         ],
       ),
       child: SafeArea(
@@ -140,8 +156,19 @@ class MainWrapperState extends State<MainWrapper> {
               _buildNavItem(Icons.home_outlined, 'Home', 0, isElite),
               _buildNavItem(Icons.shield_outlined, 'Shield', 1, isElite),
               _buildNavItem(Icons.receipt_long_outlined, 'Claims', 2, isElite),
-              _buildNavItem(Icons.radar_rounded, 'Radar', 3, isElite, hasNotification: true),
-              _buildNavItem(Icons.person_outline_rounded, 'Profile', 4, isElite),
+              _buildNavItem(
+                Icons.radar_rounded,
+                'Radar',
+                3,
+                isElite,
+                hasNotification: true,
+              ),
+              _buildNavItem(
+                Icons.person_outline_rounded,
+                'Profile',
+                4,
+                isElite,
+              ),
             ],
           ),
         ),
@@ -149,10 +176,18 @@ class MainWrapperState extends State<MainWrapper> {
     );
   }
 
-  Widget _buildNavItem(IconData icon, String label, int index, bool isElite, {bool hasNotification = false}) {
+  Widget _buildNavItem(
+    IconData icon,
+    String label,
+    int index,
+    bool isElite, {
+    bool hasNotification = false,
+  }) {
     final bool isActive = _currentIndex == index;
 
-    final Color brandColor = isElite ? const Color(0xFFFACC15) : AppColors.brandPrimary;
+    final Color brandColor = isElite
+        ? const Color(0xFFFACC15)
+        : AppColors.brandPrimary;
     final Color inactiveColor = AppColors.textSecondary;
 
     final color = isActive ? brandColor : inactiveColor;
@@ -193,8 +228,16 @@ class MainWrapperState extends State<MainWrapper> {
                         decoration: BoxDecoration(
                           color: AppColors.error,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.surface, width: 2),
-                          boxShadow: [BoxShadow(color: AppColors.error.withOpacity(0.4), blurRadius: 4)],
+                          border: Border.all(
+                            color: AppColors.surface,
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.error.withOpacity(0.4),
+                              blurRadius: 4,
+                            ),
+                          ],
                         ),
                       ),
                     ),

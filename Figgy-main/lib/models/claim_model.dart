@@ -3,6 +3,7 @@
 /// Data model for a Figgy GigShield claim.
 /// Used by claim flows (Shield hub, claim_processing_screen, and
 /// claim_details_screen) to display claim lifecycle state.
+library;
 
 class ClaimModel {
   final String claimId;

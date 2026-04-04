@@ -52,8 +52,8 @@ class _ParametricScreenState extends State<ParametricScreen>
   String _workerZone = 'Central';
   String _tier       = 'Smart';
   String _workerId   = '';
-  double _expected   = 180.0;
-  double _current    = 42.0;
+  final double _expected   = 180.0;
+  final double _current    = 42.0;
 
   /// Disruption timer — tracks hours since first trigger fired this session.
   DateTime? _triggerStartTime;
@@ -107,7 +107,7 @@ class _ParametricScreenState extends State<ParametricScreen>
     if (_weather == null) setState(() => _isLoading = true);
     try {
       final resp = await http
-          .get(Uri.parse('${figgyApiBaseUrl}/api/weather/zone/$_workerZone'),
+          .get(Uri.parse('$figgyApiBaseUrl/api/weather/zone/$_workerZone'),
                headers: {'Accept': 'application/json'})
           .timeout(const Duration(seconds: 10));
 

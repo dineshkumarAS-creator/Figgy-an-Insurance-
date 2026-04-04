@@ -25,7 +25,6 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
@@ -154,7 +153,7 @@ class _PayoutPreviewCardState extends State<PayoutPreviewCard>
     setState(() { _loading = _data == null; _error = ''; });
 
     try {
-      final uri = Uri.parse('${figgyApiBaseUrl}/api/claim/calculate_preview/${widget.workerId}')
+      final uri = Uri.parse('$figgyApiBaseUrl/api/claim/calculate_preview/${widget.workerId}')
           .replace(queryParameters: {
         'disruption_hours': widget.disruptionHours.toStringAsFixed(2),
         'trigger_type':     widget.triggerType,

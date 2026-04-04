@@ -30,3 +30,6 @@ class Config:
     # APScheduler — expose /scheduler/jobs debug endpoint
     SCHEDULER_API_ENABLED = os.getenv("SCHEDULER_API_ENABLED", "True").lower() == "true"
 
+    # Worker JWT (HS256) — required for /api/radar/* (set sub or worker_id to worker_id)
+    WORKER_JWT_SECRET = os.getenv("WORKER_JWT_SECRET", "").strip() or None
+
