@@ -1,0 +1,21 @@
+﻿Analyzing radar_screen.dart...
+
+warning - radar_screen.dart:8:8 - Duplicate import. Try removing all but one import of the library. - duplicate_import
+warning - radar_screen.dart:18:10 - The value of the field '_workerZone' isn't used. Try removing the field, or using it. - unused_field
+warning - radar_screen.dart:19:10 - The value of the field '_policyStatus' isn't used. Try removing the field, or using it. - unused_field
+warning - radar_screen.dart:25:11 - The value of the field '_error' isn't used. Try removing the field, or using it. - unused_field
+warning - radar_screen.dart:26:11 - The value of the field '_forecastError' isn't used. Try removing the field, or using it. - unused_field
+warning - radar_screen.dart:728:10 - The declaration '_buildZoneActionRow' isn't referenced. Try removing the declaration of '_buildZoneActionRow'. - unused_element
+warning - radar_screen.dart:753:12 - The value of the local variable 'rightCardValue' isn't used. Try removing the variable or using it. - unused_local_variable
+warning - radar_screen.dart:794:10 - The declaration '_buildEarningCard' isn't referenced. Try removing the declaration of '_buildEarningCard'. - unused_element
+   info - radar_screen.dart:258:68 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - radar_screen.dart:512:52 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - radar_screen.dart:514:74 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - radar_screen.dart:627:44 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - radar_screen.dart:647:44 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - radar_screen.dart:703:69 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - radar_screen.dart:821:59 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - radar_screen.dart:1023:41 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - radar_screen.dart:1028:41 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+
+17 issues found.
