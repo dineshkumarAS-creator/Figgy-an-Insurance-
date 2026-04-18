@@ -2,8 +2,10 @@
 
 Production-ready Flask backend using MongoDB and deterministic mock data.
 
+
 **Full stack architecture (Flutter + API + claim flow):** see [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 ## Project Structure
 - **app/**: Core application code
   - **routes/**: API Blueprints
@@ -53,6 +55,8 @@ Production-ready Flask backend using MongoDB and deterministic mock data.
 ### 3. Health Check
 - **GET** `/health`
 - **Response**: `{"status": "ok"}`
+<<<<<<< HEAD
+=======
 
 ## Demo Mode Quick Start
 
@@ -79,3 +83,4 @@ To run the automated Ravi presentation scenario (live auto-trigger pipeline):
 
 5. **Resetting Data**
    Run `python demo/reset_demo.py` to seamlessly wipe demo data before the next run.
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f

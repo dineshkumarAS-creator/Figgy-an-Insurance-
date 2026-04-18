@@ -1,9 +1,15 @@
+<<<<<<< HEAD
+import 'package:flutter/material.dart';
+import 'package:figgy_app/theme/app_theme.dart';
+import 'package:figgy_app/screens/claim_details_screen.dart';
+=======
 // ignore: unused_import — retained for potential future proxy use
 import 'package:flutter/material.dart';
 import 'package:figgy_app/theme/app_theme.dart';
 import 'package:figgy_app/screens/claim_processing_screen.dart';
 import 'package:figgy_app/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
 class ManualClaimScreen extends StatefulWidget {
   const ManualClaimScreen({super.key});
@@ -13,6 +19,9 @@ class ManualClaimScreen extends StatefulWidget {
 }
 
 class _ManualClaimScreenState extends State<ManualClaimScreen> {
+<<<<<<< HEAD
+  String _selectedClaimType = 'Heavy Rain, Flood, Traffic, etc.';
+=======
   // ── Form State ────────────────────────────────────────────────────────────
   String _selectedClaimType = 'Heavy Rain';
 
@@ -210,6 +219,7 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
       if (mounted) setState(() { _isSubmitting = false; });
     }
   }
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
   @override
   Widget build(BuildContext context) {
@@ -257,11 +267,15 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildLabel('Start Time'),
+<<<<<<< HEAD
+                      _buildTextField(hint: '09:00', suffixIcon: Icons.access_time_rounded),
+=======
                       _buildTimeTile(
                         value: _formatTime(_startTime),
                         hint: '09:00',
                         onTap: _pickStartTime,
                       ),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
                     ],
                   ),
                 ),
@@ -271,11 +285,15 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildLabel('End Time'),
+<<<<<<< HEAD
+                      _buildTextField(hint: '13:00', suffixIcon: Icons.access_time_rounded),
+=======
                       _buildTimeTile(
                         value: _formatTime(_endTime),
                         hint: '13:00',
                         onTap: _pickEndTime,
                       ),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
                     ],
                   ),
                 ),
@@ -284,6 +302,16 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
             const SizedBox(height: AppSpacing.standard),
 
             _buildLabel('Estimated Income Loss'),
+<<<<<<< HEAD
+            _buildTextField(hint: '600', prefixText: '₹ '),
+            const SizedBox(height: AppSpacing.standard),
+
+            _buildLabel('Proof Upload (Photos/Screenshots)'),
+            _buildProofUploads(),
+            const SizedBox(height: AppSpacing.standard),
+
+            _buildLabel('Description'),
+=======
             _buildTextField(
               hint: _estimatedLoss > 0 ? _estimatedLoss.toString() : '600',
               prefixText: '₹ ',
@@ -304,6 +332,7 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
                 Text('${_descriptionCtrl.text.length}/200', style: AppTypography.small.copyWith(fontSize: 10, color: AppColors.textMuted)),
               ],
             ),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
             _buildTextArea(),
             const SizedBox(height: AppSpacing.section),
 
@@ -367,18 +396,59 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
           icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.textSecondary),
           style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
           onChanged: (String? newValue) {
+<<<<<<< HEAD
+            setState(() {
+              _selectedClaimType = newValue!;
+            });
+          },
+          items: <String>['Heavy Rain, Flood, Traffic, etc.', 'Other']
+              .map<DropdownMenuItem<String>>((String value) {
+            return DropdownMenuItem<String>(
+              value: value,
+              child: Text(value),
+            );
+=======
             setState(() { _selectedClaimType = newValue!; });
           },
           items: <String>[
             'Heavy Rain', 'Flood', 'Extreme Heat', 'Strike', 'Traffic', 'Other',
           ].map<DropdownMenuItem<String>>((String value) {
             return DropdownMenuItem<String>(value: value, child: Text(value));
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
           }).toList(),
         ),
       ),
     );
   }
 
+<<<<<<< HEAD
+  Widget _buildTextField({String? hint, String? prefixText, IconData? suffixIcon}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: TextField(
+        decoration: InputDecoration(
+          hintText: hint,
+          prefixText: prefixText,
+          prefixStyle: AppTypography.bodyLarge.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppColors.textSecondary,
+          ),
+          suffixIcon: suffixIcon != null ? Icon(suffixIcon, color: AppColors.textPrimary, size: 20) : null,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          border: InputBorder.none,
+          hintStyle: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        style: AppTypography.bodyLarge.copyWith(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w600,
+=======
   Widget _buildTextField({
     String? hint,
     String? prefixText,
@@ -472,6 +542,7 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
               size: 20,
             ),
           ],
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
         ),
       ),
     );
@@ -489,7 +560,11 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
         const SizedBox(width: AppSpacing.standard),
         _buildUploadBox(
           icon: Icons.smartphone_rounded,
+<<<<<<< HEAD
+          label: 'SCREEN',
+=======
           label: 'SCREENSHOT',
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
           color: AppColors.info,
           isDashed: true,
         ),
@@ -566,6 +641,14 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
         border: Border.all(color: AppColors.border),
       ),
       child: TextField(
+<<<<<<< HEAD
+        maxLines: 4,
+        decoration: InputDecoration(
+          hintText: 'Heavy rainfall caused restaurant shutdown and severe waterlogging on the main delivery route, making it impossible to fulfill orders safely.',
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          border: InputBorder.none,
+          hintStyle: AppTypography.bodyMedium.copyWith(
+=======
         controller: _descriptionCtrl,
         maxLines: 4,
         maxLength: 200,
@@ -576,6 +659,7 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: InputBorder.none,
           hintStyle: AppTypography.bodySmall.copyWith(
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
             color: AppColors.textSecondary,
             fontSize: 13,
             height: 1.4,
@@ -589,6 +673,40 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
   }
 
   Widget _buildSubmitButton() {
+<<<<<<< HEAD
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.brandPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 0,
+        ),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ClaimDetailsScreen()),
+          );
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              'Submit Claim Request',
+              style: AppTypography.bodyMedium.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+=======
     return Column(
       children: [
         // Error banner
@@ -640,6 +758,7 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
           ),
         ),
       ],
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
     );
   }
 
@@ -692,11 +811,19 @@ class _ManualClaimScreenState extends State<ManualClaimScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
+<<<<<<< HEAD
+                  'UNDER REVIEW',
+                  style: AppTypography.small.copyWith(
+                    color: AppColors.warning,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 9,
+=======
                   'BEING REVIEWED (24 HRS)',
                   style: AppTypography.small.copyWith(
                     color: AppColors.warning,
                     fontWeight: FontWeight.w900,
                     fontSize: 8,
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
                   ),
                 ),
               ),

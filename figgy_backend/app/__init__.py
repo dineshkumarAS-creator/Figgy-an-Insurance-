@@ -1,5 +1,7 @@
 from flask import Flask, jsonify
 from flask_cors import CORS
+
+# Routes
 from app.routes.worker import worker_bp
 from app.routes.terms import terms_bp
 from app.routes.payment import payment_bp
@@ -10,19 +12,29 @@ from app.routes.demo import demo_bp
 from app.routes.admin import admin_bp
 from app.routes.telemetry_routes import telemetry_bp
 from app.routes.demand import demand_bp
+<<<<<<< HEAD
+from app.routes.profile import profile_bp
+from app.routes.wallet import wallet_bp
+from app.routes.policy import policy_bp
+
+# Scheduler
+from app.utils.scheduler import init_scheduler, scheduler
+
+=======
 from app.routes.radar import radar_bp
 from app.utils.scheduler import init_scheduler
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
 
 def create_app():
-    """App factory function to initialize Flask application."""
     app = Flask(__name__)
-    
-    # Configure CORS explicitly for all routes and origins
-    CORS(app, resources={r"/*": {"origins": "*"}})
-    
-    # Load settings from config object
+
+    # Load config
     app.config.from_object('config.Config')
 
+    # Enable CORS (only once is enough)
+    CORS(app, resources={r"/*": {"origins": "*"}})
+
+    # Register Blueprints (ONLY ONCE each)
     app.register_blueprint(worker_bp)
     app.register_blueprint(terms_bp)
     app.register_blueprint(payment_bp)
@@ -32,23 +44,30 @@ def create_app():
     app.register_blueprint(demo_bp)
     app.register_blueprint(telemetry_bp)
     app.register_blueprint(demand_bp)
+<<<<<<< HEAD
+    app.register_blueprint(profile_bp)
+    app.register_blueprint(wallet_bp)
+    app.register_blueprint(policy_bp)
+
+    # Admin with prefix
+=======
     app.register_blueprint(radar_bp)
 
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
     app.register_blueprint(admin_bp, url_prefix='/admin')
 
-    # Ensure MongoDB indexes for claims (only runs when USE_DB=True)
+    # Ensure DB indexes
     with app.app_context():
         _ensure_claim_indexes(app)
 
-    # Start APScheduler — parametric weather trigger engine
-    from app.utils.scheduler import scheduler
+    # Start scheduler
     init_scheduler(app)
-    
-    # Register shutdown cleanup
+
+    # Shutdown scheduler safely
     import atexit
     atexit.register(lambda: scheduler.shutdown())
 
-    # Health check endpoint
+    # Health check route
     @app.route('/health', methods=['GET'])
     def health():
         return jsonify({"status": "ok"}), 200
@@ -57,25 +76,27 @@ def create_app():
 
 
 def _ensure_claim_indexes(app: Flask):
-    """Create MongoDB indexes for the claims collection on startup.
-    Runs only when USE_DB=True. Safe to call on every startup (idempotent).
-    """
+    """Create MongoDB indexes (safe + idempotent)."""
     from app.models import db_handler
     import logging
+
     logger = logging.getLogger("FIGGY_APP")
 
     if not app.config.get("USE_DB", False):
-        return  # in-memory mode — no indexes needed
+        return
 
     try:
         client = db_handler.client
         if client is None:
             return
+
         db = client[db_handler.db_name]
-        # Unique index on claim_id
+
+        # Indexes
         db.claims.create_index("claim_id", unique=True, background=True)
-        # Non-unique index on worker_id (for get_claims_by_worker queries)
         db.claims.create_index("worker_id", background=True)
-        logger.info("✅ MongoDB claim indexes ensured (claim_id unique, worker_id).")
+
+        logger.info("✅ MongoDB claim indexes ensured.")
+
     except Exception as e:
-        logger.warning(f"⚠️  Could not create claim indexes: {e}")
+        logger.warning(f"⚠️ Could not create claim indexes: {e}")

@@ -1,6 +1,6 @@
 """
 figgy_backend/app/utils/fraud.py
-==================================
+
 Fraud Scoring Engine — Figgy GigShield Parametric Insurance.
 
 Rule-based, additive scoring system that evaluates each claim before payout.
@@ -43,6 +43,9 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from app.models import db_handler, ClaimStatus
+
+from app.utils.calculations import TIER_CAPS
+from app.utils.calculations import TIER_CAPS, COVERAGE_RATIO
 
 logger = logging.getLogger("FIGGY_FRAUD")
 
@@ -331,6 +334,7 @@ def apply_fraud_decision(claim_id: str, fraud_result: dict) -> bool:
         tier         = worker.get("tier", claim.get("tier", "Smart"))
         tier_max     = _get_tier_max(tier)
         eligible_payout = min(int(income_loss * 0.66), tier_max)
+        eligible_payout = min(int(income_loss * COVERAGE_RATIO), tier_max)
 
         extra = {
             **common_fields,
@@ -389,8 +393,7 @@ def apply_fraud_decision(claim_id: str, fraud_result: dict) -> bool:
 
 def _get_tier_max(tier: str) -> int:
     """Return INR tier max payout — matches claims.py TIER_MAX_PAYOUT."""
-    _TIER_MAX = {"Lite": 200, "Smart": 400, "Elite": 600}
-    return _TIER_MAX.get(tier, 200)
+    return TIER_CAPS.get(tier, TIER_CAPS["Lite"])
 
 
 def _notify_worker(claim: dict, decision: str, eligible_payout: int = 0) -> None:

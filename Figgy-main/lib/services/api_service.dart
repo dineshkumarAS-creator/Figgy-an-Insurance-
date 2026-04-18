@@ -1,6 +1,8 @@
 /// api_service.dart
 /// -----------------
 /// Central HTTP client for the Figgy Flutter app.
+<<<<<<< HEAD
+=======
 /// All communication with the Flask backend goes through this class.
 ///
 /// Base URL: http://10.0.2.2:5000 (Android emulator → localhost)
@@ -11,6 +13,7 @@
 ///   - Payment (Razorpay order creation)
 ///   - Claims  ← added in this session
 library;
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
 
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -18,56 +21,53 @@ import 'package:figgy_app/config/api_base_url.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ---------------------------------------------------------------------------
-// Custom exception used across all API calls
-// ---------------------------------------------------------------------------
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
-
   const ApiException(this.message, {this.statusCode});
-
   @override
   String toString() => 'ApiException($statusCode): $message';
 }
 
-// ---------------------------------------------------------------------------
-// ApiService
-// ---------------------------------------------------------------------------
 class ApiService {
-  // Base URL: see [figgyApiBaseUrl] in lib/config/api_base_url.dart
   static final String _baseUrl = figgyApiBaseUrl;
-
   static const Map<String, String> _jsonHeaders = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   };
-
   static const Duration _timeout = Duration(seconds: 25);
 
   // ─────────────────────────────────────────────────────────────────────────
   // WORKER
   // ─────────────────────────────────────────────────────────────────────────
 
-  /// Register or fetch a worker.
   Future<Map<String, dynamic>> fetchWorker(String workerId) async {
     final uri = Uri.parse('$_baseUrl/api/worker/$workerId');
     try {
+<<<<<<< HEAD
+      final response = await http.get(uri, headers: _jsonHeaders).timeout(_timeout);
+=======
       final response = await http
           .get(uri, headers: _jsonHeaders)
           .timeout(_timeout);
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
       if (response.statusCode == 200) return body;
-      throw ApiException(
-        body['message'] ?? 'Failed to fetch worker',
-        statusCode: response.statusCode,
-      );
+      throw ApiException(body['message'] ?? 'Failed to fetch worker', statusCode: response.statusCode);
     } catch (e) {
       debugPrint('[ApiService.fetchWorker] Error: $e');
       rethrow;
     }
   }
 
+<<<<<<< HEAD
+  Future<Map<String, dynamic>> updateWorkerProfile(String workerId, Map<String, dynamic> data) async {
+    final uri = Uri.parse('$_baseUrl/api/worker/update_profile');
+    try {
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode({'worker_id': workerId, ...data}),
+      ).timeout(_timeout);
+=======
   /// GET /api/worker/earnings_forecast?worker_id=<id>&date=today
   Future<Map<String, dynamic>> getEarningsForecast(String workerId) async {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -124,6 +124,7 @@ class ApiService {
             body: json.encode({'worker_id': workerId, ...data}),
           )
           .timeout(_timeout);
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
       if (response.statusCode == 200) return body;
       throw ApiException(
@@ -137,148 +138,260 @@ class ApiService {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
+  // PROFILE
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// GET /profile/<worker_id>
+  /// Returns: { name, location, incomeType, stats, wallet, activePlan }
+  Future<Map<String, dynamic>> getProfile(String workerId) async {
+    final uri = Uri.parse('$_baseUrl/profile/$workerId');
+    try {
+      final response = await http.get(uri, headers: _jsonHeaders).timeout(_timeout);
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) return body;
+      throw ApiException(body['error'] ?? 'Failed to fetch profile', statusCode: response.statusCode);
+    } catch (e) {
+      debugPrint('[ApiService.getProfile] Error: $e');
+      rethrow;
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // WALLET
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// GET /wallet/<worker_id>?type=payout|premium|pending
+  /// Returns: { balance, upi, transactions: [...] }
+  Future<Map<String, dynamic>> getWallet(String workerId, {String type = 'all'}) async {
+    final uri = Uri.parse('$_baseUrl/wallet/$workerId?type=$type');
+    try {
+      final response = await http.get(uri, headers: _jsonHeaders).timeout(_timeout);
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) return body;
+      throw ApiException(body['error'] ?? 'Failed to fetch wallet', statusCode: response.statusCode);
+    } catch (e) {
+      debugPrint('[ApiService.getWallet] Error: $e');
+      rethrow;
+    }
+  }
+
+  /// POST /wallet/withdraw
+  /// Body: { amount }
+  /// Returns: { message, balance }
+  Future<Map<String, dynamic>> withdrawWallet(double amount) async {
+    final uri = Uri.parse('$_baseUrl/wallet/withdraw');
+    try {
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode({'amount': amount}),
+      ).timeout(_timeout);
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) return body;
+      throw ApiException(body['error'] ?? 'Withdrawal failed', statusCode: response.statusCode);
+    } catch (e) {
+      debugPrint('[ApiService.withdrawWallet] Error: $e');
+      rethrow;
+    }
+  }
+
+  /// POST /wallet/update-upi
+  /// Body: { upi }
+  Future<Map<String, dynamic>> updateUpi(String upi) async {
+    final uri = Uri.parse('$_baseUrl/wallet/update-upi');
+    try {
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode({'upi': upi}),
+      ).timeout(_timeout);
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) return body;
+      throw ApiException(body['error'] ?? 'UPI update failed', statusCode: response.statusCode);
+    } catch (e) {
+      debugPrint('[ApiService.updateUpi] Error: $e');
+      rethrow;
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // POLICIES
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// GET /policies/<worker_id>
+  /// Returns: { active: {...}, past: [...] }
+  Future<Map<String, dynamic>> getPolicies(String workerId) async {
+    final uri = Uri.parse('$_baseUrl/policies/$workerId');
+    try {
+      final response = await http.get(uri, headers: _jsonHeaders).timeout(_timeout);
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) return body;
+      throw ApiException(body['error'] ?? 'Failed to fetch policies', statusCode: response.statusCode);
+    } catch (e) {
+      debugPrint('[ApiService.getPolicies] Error: $e');
+      rethrow;
+    }
+  }
+
+  /// POST /policies/cancel
+  /// Body: { reason }
+  /// Returns: { message, reason }
+  Future<Map<String, dynamic>> cancelPolicy(String reason) async {
+    final uri = Uri.parse('$_baseUrl/policies/cancel');
+    try {
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode({'reason': reason}),
+      ).timeout(_timeout);
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200) return body;
+      throw ApiException(body['error'] ?? 'Cancellation failed', statusCode: response.statusCode);
+    } catch (e) {
+      debugPrint('[ApiService.cancelPolicy] Error: $e');
+      rethrow;
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PAYMENT
+  // ─────────────────────────────────────────────────────────────────────────
+
+  Future<Map<String, dynamic>> createOrder(Map<String, dynamic> payload) async {
+    final uri = Uri.parse('$_baseUrl/api/payment/create_order');
+    try {
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode(payload),
+      ).timeout(_timeout);
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 200 || response.statusCode == 201) return body;
+      throw ApiException(body['message'] ?? 'Failed to create order', statusCode: response.statusCode);
+    } catch (e) {
+      debugPrint('[ApiService.createOrder] Error: $e');
+      rethrow;
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
   // CLAIMS
   // ─────────────────────────────────────────────────────────────────────────
 
-  /// POST /api/claim/manual
-  ///
-  /// Called when worker taps "Submit" in manual_claim_screen.dart.
-  ///
-  /// [claimData] must include:
-  ///   worker_id, claim_type, start_time, end_time, estimated_loss
-  /// Optional: description, proof_urls
-  ///
-  /// Returns: { claim_id, claim_status, message }
-  Future<Map<String, dynamic>> submitManualClaim(
-    Map<String, dynamic> claimData,
-  ) async {
+  Future<Map<String, dynamic>> submitManualClaim(Map<String, dynamic> claimData) async {
     final uri = Uri.parse('$_baseUrl/api/claim/manual');
     try {
+<<<<<<< HEAD
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode(claimData),
+      ).timeout(_timeout);
+=======
       final response = await http
           .post(uri, headers: _jsonHeaders, body: json.encode(claimData))
           .timeout(_timeout);
 
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
-
       if (response.statusCode == 201) return body;
-
-      // Server returned a structured error
-      throw ApiException(
-        body['message'] ?? 'Failed to submit claim',
-        statusCode: response.statusCode,
-      );
-    } on http.ClientException catch (e) {
-      throw ApiException('Network error: ${e.message}');
+      throw ApiException(body['message'] ?? 'Failed to submit claim', statusCode: response.statusCode);
     } catch (e) {
+<<<<<<< HEAD
+=======
       if (e.toString().contains('SocketException') ||
           e.toString().contains('Connection refused')) {
         throw const ApiException('Backend server offline. Is Flask running?');
       }
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       debugPrint('[ApiService.submitManualClaim] Error: $e');
       rethrow;
     }
   }
 
-  /// GET /api/claim/status/:claimId
-  ///
-  /// Called every 5 seconds by claim_processing_screen.dart to poll
-  /// the claim lifecycle.
-  ///
-  /// Returns full claim dict including status, eligible_payout, fraud_risk.
-  /// Throws ApiException("Claim not found") on 404.
   Future<Map<String, dynamic>> pollClaimStatus(String claimId) async {
     final uri = Uri.parse('$_baseUrl/api/claim/status/$claimId');
     try {
+<<<<<<< HEAD
+      final response = await http.get(uri, headers: _jsonHeaders).timeout(_timeout);
+=======
       final response = await http
           .get(uri, headers: _jsonHeaders)
           .timeout(_timeout);
 
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
-
       if (response.statusCode == 200) return body;
-      if (response.statusCode == 404) {
-        throw const ApiException('Claim not found', statusCode: 404);
-      }
-
-      throw ApiException(
-        body['message'] ?? 'Failed to fetch claim status',
-        statusCode: response.statusCode,
-      );
-    } on http.ClientException catch (e) {
-      throw ApiException('Network error during poll: ${e.message}');
+      if (response.statusCode == 404) throw const ApiException('Claim not found', statusCode: 404);
+      throw ApiException(body['message'] ?? 'Failed to fetch claim status', statusCode: response.statusCode);
     } catch (e) {
-      if (e.toString().contains('SocketException')) {
-        throw const ApiException('Server connection lost. Retrying...');
-      }
       debugPrint('[ApiService.pollClaimStatus] $claimId — Error: $e');
       rethrow;
     }
   }
 
-  /// GET /api/claim/list/:workerId
-  ///
-  /// Returns payout history for Shield / claims dashboards.
-  /// List is sorted newest-first by the backend.
-  ///
-  /// Returns: List of claim summary maps.
   Future<List<Map<String, dynamic>>> getClaimList(String workerId) async {
     final uri = Uri.parse('$_baseUrl/api/claim/list/$workerId');
     try {
+<<<<<<< HEAD
+      final response = await http.get(uri, headers: _jsonHeaders).timeout(_timeout);
+=======
       final response = await http
           .get(uri, headers: _jsonHeaders)
           .timeout(_timeout);
 
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
-
       if (response.statusCode == 200) {
         final rawList = body['claims'] as List<dynamic>? ?? [];
         return rawList.map((e) => Map<String, dynamic>.from(e as Map)).toList();
       }
-
-      throw ApiException(
-        body['message'] ?? 'Failed to fetch claim list',
-        statusCode: response.statusCode,
-      );
+      throw ApiException(body['message'] ?? 'Failed to fetch claim list', statusCode: response.statusCode);
     } catch (e) {
       debugPrint('[ApiService.getClaimList] $workerId — Error: $e');
       rethrow;
     }
   }
 
-  /// POST /api/claim/auto_trigger  [DEMO / INTERNAL TESTING ONLY]
-  ///
-  /// Simulates the APScheduler weather trigger from within the app.
-  /// Used for hackathon demos — injects 52mm/hr rain into a zone.
-  ///
-  /// [zone] — one of: "North", "South", "East", "West", "Central"
+  /// POST /api/claims/auto-trigger
+  /// Body: { worker_id, zone }
+  /// Returns: { claim_id, status, triggered_by, worker_id, zone, created_at }
+  Future<Map<String, dynamic>> triggerAutoClaim(String workerId, String zone) async {
+    final uri = Uri.parse('$_baseUrl/api/claims/auto-trigger');
+    try {
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode({'worker_id': workerId, 'zone': zone}),
+      ).timeout(_timeout);
+      final body = json.decode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 201) return body;
+      throw ApiException(body['error'] ?? 'Auto trigger failed', statusCode: response.statusCode);
+    } catch (e) {
+      debugPrint('[ApiService.triggerAutoClaim] Error: $e');
+      rethrow;
+    }
+  }
+
   Future<Map<String, dynamic>> submitAutoClaim({
-    String zone = 'North',
-    double rainMmHr = 52.0,
-    double tempC = 36.0,
-    int aqi = 350,
+    String zone = 'North', double rainMmHr = 52.0,
+    double tempC = 36.0, int aqi = 350,
   }) async {
     final uri = Uri.parse('$_baseUrl/api/claim/auto_trigger');
     final payload = {
+<<<<<<< HEAD
+      'zone': zone, 'rain_mm_hr': rainMmHr,
+      'temp_c': tempC, 'aqi': aqi,
+=======
       'zone': zone,
       'rain_mm_hr': rainMmHr,
       'temp_c': tempC,
       'aqi': aqi,
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       'timestamp': DateTime.now().toUtc().toIso8601String(),
     };
-
     try {
+<<<<<<< HEAD
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode(payload),
+      ).timeout(_timeout);
+=======
       final response = await http
           .post(uri, headers: _jsonHeaders, body: json.encode(payload))
           .timeout(_timeout);
 
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
-
       if (response.statusCode == 200) return body;
-
-      throw ApiException(
-        body['message'] ?? 'Auto trigger failed',
-        statusCode: response.statusCode,
-      );
+      throw ApiException(body['message'] ?? 'Auto trigger failed', statusCode: response.statusCode);
     } catch (e) {
       debugPrint('[ApiService.submitAutoClaim] zone=$zone — Error: $e');
       rethrow;
@@ -289,9 +402,6 @@ class ApiService {
   // WEATHER
   // ─────────────────────────────────────────────────────────────────────────
 
-  /// GET /api/demand/zone/:zone
-  ///
-  /// Returns zone demand index and recommendation flags for dispatch logic.
   Future<Map<String, dynamic>> getZoneDemand(String zone) async {
     final uri = Uri.parse('$_baseUrl/api/demand/zone/$zone');
     try {
@@ -300,39 +410,27 @@ class ApiService {
           .timeout(_timeout);
       final body = json.decode(response.body) as Map<String, dynamic>;
       if (response.statusCode == 200) return body;
-
-      throw ApiException(
-        body['message'] ?? 'Failed to fetch zone demand',
-        statusCode: response.statusCode,
-      );
+      throw ApiException(body['message'] ?? 'Failed to fetch zone demand', statusCode: response.statusCode);
     } catch (e) {
       debugPrint('[ApiService.getZoneDemand] $zone — Error: $e');
       rethrow;
     }
   }
 
-  /// GET /api/weather/zone/:zoneName
-  ///
-  /// Called by the radar feature (`features/radar/radar_screen.dart`) for live weather and
-  /// disruption status for the worker's current delivery zone.
-  ///
-  /// Returns: { zone, rain_mm_hr, temp_c, aqi, disruption_triggered,
-  ///            trigger_type, trigger_label, last_updated }
   Future<Map<String, dynamic>> getZoneWeather(String zoneName) async {
     final uri = Uri.parse('$_baseUrl/api/weather/zone/$zoneName');
     try {
+<<<<<<< HEAD
+      final response = await http.get(uri, headers: _jsonHeaders).timeout(_timeout);
+=======
       final response = await http
           .get(uri, headers: _jsonHeaders)
           .timeout(_timeout);
 
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
-
       if (response.statusCode == 200) return body;
-
-      throw ApiException(
-        body['error'] ?? 'Failed to fetch weather data',
-        statusCode: response.statusCode,
-      );
+      throw ApiException(body['error'] ?? 'Failed to fetch weather data', statusCode: response.statusCode);
     } catch (e) {
       debugPrint('[ApiService.getZoneWeather] $zoneName — Error: $e');
       rethrow;
@@ -452,17 +550,21 @@ class ApiService {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
-  // DEMO TRIGGER
+  // DEMO
   // ─────────────────────────────────────────────────────────────────────────
 
-  /// POST /api/demo/trigger_rain
-  ///
-  /// Forces a synchronous rain trigger for the hackathon demo.
   Future<Map<String, dynamic>> triggerDemoRain(String zoneName) async {
     final uri = Uri.parse('$_baseUrl/api/demo/trigger_rain');
     try {
       final prefs = await SharedPreferences.getInstance();
       final workerId = prefs.getString('worker_id');
+<<<<<<< HEAD
+      final payload = <String, dynamic>{'zone': zoneName, 'rain_mm_hr': 55.0};
+      if (workerId != null) payload['worker_id'] = workerId;
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode(payload),
+      ).timeout(_timeout);
+=======
 
       final payload = {'zone': zoneName, 'rain_mm_hr': 55.0};
       if (workerId != null) {
@@ -473,14 +575,10 @@ class ApiService {
           .post(uri, headers: _jsonHeaders, body: json.encode(payload))
           .timeout(_timeout);
 
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
-
       if (response.statusCode == 200) return body;
-
-      throw ApiException(
-        body['message'] ?? 'Failed to trigger demo rain',
-        statusCode: response.statusCode,
-      );
+      throw ApiException(body['message'] ?? 'Failed to trigger demo rain', statusCode: response.statusCode);
     } catch (e) {
       debugPrint('[ApiService.triggerDemoRain] $zoneName — Error: $e');
       rethrow;
@@ -491,13 +589,17 @@ class ApiService {
   // NOTIFICATIONS
   // ─────────────────────────────────────────────────────────────────────────
 
-  /// POST /api/worker/update_fcm_token
   Future<void> updateFcmToken(String token) async {
     final uri = Uri.parse('$_baseUrl/api/worker/update_fcm_token');
     try {
       final prefs = await SharedPreferences.getInstance();
       final workerId = prefs.getString('worker_id');
       if (workerId == null) return;
+<<<<<<< HEAD
+      await http.post(uri, headers: _jsonHeaders,
+        body: json.encode({'worker_id': workerId, 'fcm_token': token}),
+      ).timeout(_timeout);
+=======
 
       await http
           .post(
@@ -506,14 +608,18 @@ class ApiService {
             body: json.encode({'worker_id': workerId, 'fcm_token': token}),
           )
           .timeout(_timeout);
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
     } catch (e) {
       debugPrint('[ApiService.updateFcmToken] Error: $e');
     }
   }
 
+<<<<<<< HEAD
+=======
   /// POST /api/claim/retry_payment/:claimId
   ///
   /// Re-triggers a failed payout after the worker fixes their UPI ID.
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
   Future<Map<String, dynamic>> retryPayment(String claimId) async {
     final uri = Uri.parse('$_baseUrl/api/claim/retry_payment/$claimId');
     try {
@@ -529,6 +635,9 @@ class ApiService {
     }
   }
 
+<<<<<<< HEAD
+  Future<Map<String, dynamic>> appealClaim(String claimId, {required String statement}) async {
+=======
   /// POST /api/claim/appeal/:claimId
   ///
   /// Disputes a rejected claim by providing a worker statement.
@@ -536,12 +645,18 @@ class ApiService {
     String claimId, {
     required String statement,
   }) async {
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
     final uri = Uri.parse('$_baseUrl/api/claim/appeal/$claimId');
-    final bodyData = json.encode({'worker_statement': statement});
     try {
+<<<<<<< HEAD
+      final response = await http.post(uri, headers: _jsonHeaders,
+        body: json.encode({'worker_statement': statement}),
+      ).timeout(_timeout);
+=======
       final response = await http
           .post(uri, headers: _jsonHeaders, body: bodyData)
           .timeout(_timeout);
+>>>>>>> d61184ab2b7c6787afa4d2a22a3af451dc3e6b7d
       final body = json.decode(response.body) as Map<String, dynamic>;
       if (response.statusCode == 201) return body;
       throw ApiException(body['message'] ?? 'Failed to file appeal');

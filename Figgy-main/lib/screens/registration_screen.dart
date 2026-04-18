@@ -1,4 +1,14 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
+import 'package:figgy_app/theme/app_theme.dart';
+import 'package:figgy_app/screens/main_wrapper.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+class RegistrationScreen extends StatefulWidget {
+  const RegistrationScreen({super.key});
+=======
 import 'package:figgy_app/theme/registration_theme.dart';
 import 'package:figgy_app/app/main_wrapper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +25,7 @@ class RegistrationScreen extends StatefulWidget {
   final int initialStep;
   final bool isReactivation;
   const RegistrationScreen({super.key, this.initialStep = 0, this.isReactivation = false});
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -23,7 +34,10 @@ class RegistrationScreen extends StatefulWidget {
 class _RegistrationScreenState extends State<RegistrationScreen> {
   final PageController _pageController = PageController();
   int _currentStep = 0;
+<<<<<<< HEAD
+=======
   Razorpay? _razorpay;
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
   // Step 1: Language
   String _selectedLanguage = 'English';
@@ -49,6 +63,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   bool _isUpiVerified = false;
 
   // Step 3: Tiers
+<<<<<<< HEAD
+  String _selectedTier = 'Smart'; // 'Lite', 'Smart', 'Pro'
+
+  final String _baseUrl = 'http://127.0.0.1:5000';
+=======
   String _selectedTier = 'Smart'; // 'Lite', 'Smart', 'Elite'
 
   // Step 4: Terms
@@ -57,8 +76,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   bool _isLoadingTerms = false;
 
   final String _baseUrl = figgyApiBaseUrl;
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 
-  static const Map<String, Map<String, String>> _dict = {
+  const Map<String, Map<String, String>> _dict = {
     'English': {
       'title': 'WORKER REGISTRATION',
       'hero_title': 'Protect Earnings',
@@ -88,6 +108,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'ai_rec2': 'zone weather forecast.',
       'one_tap': 'ONE-TAP ACTIVATE',
       'hr': 'hrs',
+<<<<<<< HEAD
+=======
       'terms_title': 'Terms & Conditions',
       'terms_sub': 'GigShield Weekly Insurance',
       'terms_intro': 'This is a parametric insurance that provides income protection during extreme conditions.',
@@ -108,6 +130,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'terms_full_header': 'GIGSHIELD PARAMETRIC INSURANCE TERMS AND CONDITIONS',
       'effective_date': 'Effective Date: March 2026',
       'version_txt': 'Version: 1.0',
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
     },
     'Hindi': {
       'title': 'कार्यकर्ता पंजीकरण',
@@ -130,7 +153,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'deliv': 'साप्ताहिक डिलीवरी',
       'earn': 'साप्ताहिक कमाई',
       'pay_claim': 'भुगतान और दावे',
+<<<<<<< HEAD
+      'upi_id': 'यूपीआई आईडी (तत्काल भुगतान के लिए)',
+=======
       'upi_id': 'यूपीआई आईडी',
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
       'linked': 'लिंक किया गया',
       'test_1': 'टेस्ट ₹1',
       'continue_plans': 'प्लान पर जारी रखें',
@@ -138,6 +165,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'ai_rec2': 'क्षेत्र के मौसम के आधार पर स्मार्ट टियर की सिफारिश करता है।',
       'one_tap': 'वन-टैप चालू करें',
       'hr': 'घंटे',
+<<<<<<< HEAD
+=======
       'terms_title': 'नियम और शर्तें',
       'terms_sub': 'GigShield साप्ताहिक बीमा',
       'agree_terms': 'मैं नियमों और शर्तों से सहमत हूँ',
@@ -157,6 +186,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'terms_full_header': 'GIGSHIELD पैरामेट्रिक बीमा नियम और शर्तें',
       'effective_date': 'प्रभावी तिथि: मार्च 2026',
       'version_txt': 'संस्करण: 1.0',
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
     },
     'Marathi': {
       'title': 'कामगार नोंदणी',
@@ -187,6 +217,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'ai_rec2': 'हवामानाच्या अंदाजानुसार स्मार्ट टियर सुचवतो.',
       'one_tap': 'वन-टॅप सक्रिय करा',
       'hr': 'तास',
+<<<<<<< HEAD
+=======
       'terms_title': 'नियम आणि अटी',
       'terms_sub': 'GigShield साप्ताहिक विमा',
       'terms_intro': 'हे एक पॅरामीट्रिक विमा आहे जो विषम परिस्थितीत उत्पन्न संरक्षण प्रदान करतो.',
@@ -195,6 +227,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'download_pdf': 'पीडीएफ डाउनलोड करा',
       'trust_note': 'सत्यापित हवामान आणि डेटा स्रोतांद्वारे समर्थित',
       'continue_terms': 'अटींवर पुढे जा',
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
     },
     'Tamil': {
       'title': 'பணியாளர் பதிவு',
@@ -225,6 +258,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'ai_rec2': 'பகுதியின் அடிப்படையில் AI ஸ்மார்ட் அடுக்கை பரிந்துரைக்கிறது.',
       'one_tap': 'செயல்படுத்து',
       'hr': 'மணி',
+<<<<<<< HEAD
+=======
       'terms_title': 'விதிமுறைகள் மற்றும் நிபந்தனைகள்',
       'terms_sub': 'GigShield வாராந்திர காப்பீடு',
       'terms_intro': 'இது ஒரு பாராமெட்ரிக் காப்பீடு ஆகும், இது மோசமான சூழ்நிலைகளில் வருமானப் பாதுகாப்பை வழங்குகிறது.',
@@ -233,6 +268,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       'download_pdf': 'PDF பதிவிறக்கம்',
       'trust_note': 'சரிபார்க்கப்பட்ட வானிலை மற்றும் தரவு ஆதாரங்கள் மூலம் இயக்கப்படுகிறது',
       'continue_terms': 'விதிமுறைகளுக்குத் தொடரவும்',
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
     },
   };
 
@@ -245,6 +281,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   @override
+<<<<<<< HEAD
+  void dispose() {
+=======
   void initState() {
     super.initState();
     if (!kIsWeb) {
@@ -281,6 +320,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   @override
   void dispose() {
     _razorpay?.clear();
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
     _pageController.dispose();
     _swiggyIdController.dispose();
     _nameController.dispose();
@@ -292,6 +332,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   void _nextStep() {
+<<<<<<< HEAD
+    if (_currentStep < 2) {
+=======
     if (_currentStep < 4) { // Step 0 to 4 (5 total)
       if (widget.isReactivation && _currentStep == 2) {
         // From Plan selection directly to Payment (Step 5 in PageView index 3)
@@ -299,14 +342,18 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         _showTermsBottomSheet();
         return;
       }
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
       if (_currentStep == 1 && (!_isVerifying && !_isVerified)) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please verify your Swiggy ID before continuing.')));
         return;
       }
+<<<<<<< HEAD
+=======
       if (_currentStep == 2) {
         _showTermsBottomSheet();
         return;
       }
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
       setState(() => _currentStep++);
       _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
     }
@@ -366,6 +413,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     }
   }
 
+<<<<<<< HEAD
+  Future<void> _handleRegistration() async {
+=======
   Future<void> _fetchTerms() async {
     setState(() => _isLoadingTerms = true);
     try {
@@ -571,6 +621,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   Future<void> _handleRegistration() async {
     // Note: Called only after payment success in production
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
     if (!_isVerified || !_isUpiVerified) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please completely verify identity and UPI first.')));
       return;
@@ -601,9 +652,13 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('has_onboarded', true);
         await prefs.setString('worker_id', responseBody['worker_id'] ?? '');
+<<<<<<< HEAD
+
+=======
         await prefs.setString('selected_tier', _selectedTier);
         await prefs.setString('policy_status', 'active');
         debugPrint("Registration Success: Saved tier=$_selectedTier, status=active");
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Worker Registered Successfully! Coverage Active.'), backgroundColor: Colors.green));
           Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const MainWrapper()), (route) => false);
@@ -630,10 +685,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 20),
           onPressed: _prevStep,
         ),
+<<<<<<< HEAD
+        title: Text('${_tEn('title')} (${_currentStep + 1}/3)', style: AppTypography.small.copyWith(letterSpacing: 1.0, color: AppColors.textSecondary)),
+=======
         title: Text(
           widget.isReactivation ? 'REACTIVATE PROTECTION' : '${_tEn('title')} (${_currentStep + 1}/4)', 
           style: AppTypography.small.copyWith(letterSpacing: 1.0, color: AppColors.textSecondary, fontWeight: FontWeight.bold)
         ),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16.0),
@@ -655,7 +714,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               _buildStep1(hp),
               _buildStep2(hp),
               _buildStep3(hp),
+<<<<<<< HEAD
+=======
               _buildStep5(hp), // New Step 5 (UPI Activation)
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
             ],
           );
         },
@@ -839,6 +901,45 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 ),
 
                 const SizedBox(height: 32),
+<<<<<<< HEAD
+                const Divider(color: AppColors.border),
+                const SizedBox(height: 24),
+
+                Text(_t('pay_claim'), style: AppTypography.h3),
+                const SizedBox(height: 16),
+                _buildLabel('upi_id'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _upiController,
+                        icon: Icons.account_balance_wallet_outlined,
+                        hint: 'mobile@upi',
+                        onChanged: (val) => setState(() => _isUpiVerified = false),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      height: 54,
+                      child: ElevatedButton(
+                        onPressed: _isUpiVerifying ? null : _verifyUpi,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _isUpiVerified ? Colors.green : AppColors.brandPrimary.withOpacity(0.1),
+                          foregroundColor: _isUpiVerified ? Colors.white : AppColors.brandPrimary,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        child: _isUpiVerifying 
+                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.brandPrimary))
+                          : Text(_isUpiVerified ? _t('linked') : _t('test_1')),
+                      ),
+                    ),
+                  ],
+                ),
+                
+                const SizedBox(height: 48),
+=======
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
                 SizedBox(
                   width: double.infinity, height: 60,
                   child: ElevatedButton(
@@ -862,7 +963,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   // ─── STEP 3: TIER CHECKOUT ──────────────────────────────────────────────
   Widget _buildStep3(double horizontalPadding) {
+<<<<<<< HEAD
+    int price = _selectedTier == 'Lite' ? 49 : (_selectedTier == 'Smart' ? 68 : 99);
+=======
     int price = _selectedTier == 'Lite' ? 49 : (_selectedTier == 'Smart' ? 68 : 99); // Elite is 99
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
     
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 32),
@@ -885,6 +990,21 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           const SizedBox(height: 16),
           _buildTierCard('Smart', 68, 'Rain, Heat & AQI', 'Max ₹1,200/day', 'Comprehensive AI-optimized defaults. Recommended.', isRecommended: true),
           const SizedBox(height: 16),
+<<<<<<< HEAD
+          _buildTierCard('Pro', 99, 'All + Micro Triggers', 'Max ₹1,500/day', 'Max payout coverage with weekly bonuses.'),
+          
+          const SizedBox(height: 48),
+          SizedBox(
+            width: double.infinity, height: 60,
+            child: ElevatedButton(
+              onPressed: _isLoading ? null : _handleRegistration,
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)), elevation: 0),
+              child: _isLoading 
+                ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
+                : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text('${_t('one_tap')} (₹$price)', style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.0)),
+                    const SizedBox(width: 12), const Icon(Icons.verified_user_rounded, size: 20, color: Colors.white),
+=======
           _buildTierCard('Elite', 99, 'All + Micro Triggers', 'Max ₹1,500/day', 'Max payout coverage with weekly bonuses.'),
           
           const SizedBox(height: 48),
@@ -907,6 +1027,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                       widget.isReactivation ? 'ONE-TAP ACTIVATE' : _t('continue_terms'), 
                       style: AppTypography.bodyLarge.copyWith(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.0)
                     ),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
                   ]),
             ),
           ),
@@ -975,6 +1096,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     );
   }
 
+<<<<<<< HEAD
+=======
   void _showTermsBottomSheet() {
     showModalBottomSheet(
       context: context,
@@ -1303,6 +1426,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     return fallback.map((s) => _buildAccordion(s['title']!, s['content']!)).toList();
   }
 
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
   // ─── REUSABLE WIDGETS ───────────────────────────────────────────────────
   Widget _buildHeroCard() {
     return Container(
@@ -1341,6 +1465,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   Widget _buildTextField({required String hint, IconData? icon, TextEditingController? controller, TextInputType keyboardType = TextInputType.text, Function(String)? onChanged}) {
+<<<<<<< HEAD
+    return Container(
+      decoration: BoxDecoration(color: const Color(0xFFF9FAFB), borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.border)),
+      child: TextField(
+        controller: controller, onChanged: onChanged, keyboardType: keyboardType, style: AppTypography.bodyLarge,
+        decoration: InputDecoration(
+          prefixIcon: icon != null ? Icon(icon, color: AppColors.textMuted, size: 20) : null,
+          hintText: hint, hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.textMuted),
+          border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+=======
     return TextFormField(
       controller: controller, onChanged: onChanged, keyboardType: keyboardType, style: AppTypography.bodyLarge,
       decoration: InputDecoration(
@@ -1351,6 +1486,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.border)),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.brandPrimary, width: 2.0)),
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
       ),
     );
   }

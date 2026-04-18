@@ -6,6 +6,10 @@
 
 #include "generated_plugin_registrant.h"
 
+<<<<<<< HEAD
+
+void RegisterPlugins(flutter::PluginRegistry* registry) {
+=======
 #include <file_selector_windows/file_selector_windows.h>
 #include <firebase_core/firebase_core_plugin_c_api.h>
 #include <share_plus/share_plus_windows_plugin_c_api.h>
@@ -20,4 +24,5 @@ void RegisterPlugins(flutter::PluginRegistry* registry) {
       registry->GetRegistrarForPlugin("SharePlusWindowsPluginCApi"));
   UrlLauncherWindowsRegisterWithRegistrar(
       registry->GetRegistrarForPlugin("UrlLauncherWindows"));
+>>>>>>> c1e1f2def721be1fc3d20f535bf225954df0a00f
 }
